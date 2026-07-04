@@ -1833,6 +1833,8 @@
       pauseStartedAt: 0,
       pauseCount: 0,
       pauseTotalMs: 0,
+      localResult: null,
+      currentBattleView: "entry",
       activeRecord: null
     };
 
@@ -2524,15 +2526,30 @@
       battleState.pauseStartedAt = 0;
       battleState.pauseCount = 0;
       battleState.pauseTotalMs = 0;
+      battleState.localResult = null;
+      battleState.currentBattleView = "entry";
       battleState.activeRecord = null;
     }
 
+    function showBattleSubView(viewName) {
+      const views = {
+        entry: els.battleEntry,
+        lobby: els.battleLobby,
+        quiz: els.battleQuiz,
+        finished: els.battleFinished,
+        result: els.battleResult
+      };
+
+      Object.entries(views).forEach(([name, element]) => {
+        const isActive = name === viewName;
+        element.classList.toggle("hidden", !isActive);
+        element.style.display = isActive ? "" : "none";
+      });
+      battleState.currentBattleView = viewName;
+    }
+
     function showBattleEntry() {
-      els.battleEntry.classList.remove("hidden");
-      els.battleLobby.classList.add("hidden");
-      els.battleQuiz.classList.add("hidden");
-      els.battleFinished.classList.add("hidden");
-      els.battleResult.classList.add("hidden");
+      showBattleSubView("entry");
       els.battleHostName.value = battleState.nickname || state.username;
       els.battleJoinName.value = battleState.nickname || state.username;
       setBattleMessage("创建房间后，把 4 位房间号告诉同伴即可。");
@@ -2595,8 +2612,7 @@
         battleState.peerId = id;
         battleState.players = [{ id, nickname: battleState.nickname, isHost: true }];
         battleState.statuses = { [id]: { status: "waiting", pauseCount: 0, pauseTotalMs: 0 } };
-        els.battleEntry.classList.add("hidden");
-        els.battleLobby.classList.remove("hidden");
+        showBattleSubView("lobby");
         renderBattleLobby();
       });
       battleState.peer.on("connection", setupHostConnection);
@@ -2698,11 +2714,7 @@
         battleState.statuses = message.statuses || {};
         battleState.questionCount = message.questionCount;
         battleState.roomCode = message.roomCode;
-        els.battleEntry.classList.add("hidden");
-        els.battleLobby.classList.remove("hidden");
-        els.battleQuiz.classList.add("hidden");
-        els.battleFinished.classList.add("hidden");
-        els.battleResult.classList.add("hidden");
+        showBattleSubView("lobby");
         renderBattleLobby();
         return;
       }
@@ -2802,6 +2814,7 @@
       battleState.elapsedMs = 0;
       battleState.pauseCount = 0;
       battleState.pauseTotalMs = 0;
+      battleState.localResult = null;
       battleState.isPlaying = true;
       battleState.isPaused = false;
       battleState.isFinished = false;
@@ -2812,11 +2825,7 @@
         sendBattle(battleState.hostConnection, { type: "status", playerId: battleState.peerId, status: battleState.statuses[battleState.peerId] });
       }
 
-      els.battleEntry.classList.add("hidden");
-      els.battleLobby.classList.add("hidden");
-      els.battleFinished.classList.add("hidden");
-      els.battleResult.classList.add("hidden");
-      els.battleQuiz.classList.remove("hidden");
+      showBattleSubView("quiz");
       els.battleQuizRoom.textContent = battleState.roomCode;
       els.battleQuizCount.textContent = battleState.questionCount;
       els.battlePeerStatus.textContent = battleState.isHost ? "房主端" : "已连接房主";
@@ -3015,6 +3024,7 @@
       battleState.isFinished = true;
       battleState.isPlaying = false;
       const result = buildLocalBattleResult();
+      battleState.localResult = result;
       updateBattleStatus(battleState.peerId, { status: "finished", pauseCount: battleState.pauseCount, pauseTotalMs: battleState.pauseTotalMs });
       setBattleControlsDisabled(true);
       renderBattleFinished(result);
@@ -3122,12 +3132,8 @@
         outcome: "已完成",
         rank: "完"
       };
-      els.battleQuiz.classList.add("hidden");
-      els.battleLobby.classList.add("hidden");
-      els.battleEntry.classList.add("hidden");
-      els.battleResult.classList.add("hidden");
+      showBattleSubView("finished");
       els.battlePauseOverlay.classList.add("hidden");
-      els.battleFinished.classList.remove("hidden");
       els.battleFinishedMeta.textContent = `你已完成 ${result.totalQuestions} 题，得分 ${result.score} 分，正确率 ${result.accuracy}%。等待其他玩家完成后会进入最终结算。`;
       els.battleFinishedSummary.innerHTML = "";
       els.battleFinishedDetail.innerHTML = "";
@@ -3138,11 +3144,7 @@
 
     function renderBattleResult(record) {
       stopBattleTimer();
-      els.battleQuiz.classList.add("hidden");
-      els.battleLobby.classList.add("hidden");
-      els.battleEntry.classList.add("hidden");
-      els.battleFinished.classList.add("hidden");
-      els.battleResult.classList.remove("hidden");
+      showBattleSubView("result");
       els.battleRematchBtn.style.display = battleState.isHost ? "" : "none";
       els.battleResultMeta.textContent = `${formatDateTime(record.time)} · 房间 ${record.roomCode} · ${record.questionCount} 题`;
       els.battleRankingList.innerHTML = "";
@@ -3209,7 +3211,7 @@
         return false;
       }
 
-      if (els.battleQuiz.classList.contains("hidden")) {
+      if (battleState.currentBattleView !== "quiz") {
         return true;
       }
 

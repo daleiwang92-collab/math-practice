@@ -907,6 +907,7 @@
 
     .battle-section.hidden,
     .battle-quiz.hidden,
+    .battle-finished.hidden,
     .battle-result.hidden,
     .battle-record-detail.hidden {
       display: none;
@@ -1617,6 +1618,22 @@
         </div>
       </div>
 
+      <div class="battle-finished hidden" id="battleFinished">
+        <div class="battle-head">
+          <div>
+            <div class="badge">已完成</div>
+            <h2>个人成绩</h2>
+            <p class="battle-note" id="battleFinishedMeta">你已完成本局，等待其他玩家完成后进入最终结算。</p>
+          </div>
+          <div class="battle-note">等待其他玩家完成中</div>
+        </div>
+
+        <div class="battle-status-list" id="battleFinishedStatusList"></div>
+        <div class="ranking-list" id="battleFinishedSummary"></div>
+        <h3 class="review-title">本人成绩数据</h3>
+        <div class="battle-detail-list" id="battleFinishedDetail"></div>
+      </div>
+
       <div class="battle-result hidden" id="battleResult">
         <div class="battle-head">
           <div>
@@ -1740,6 +1757,7 @@
       battleEntry: document.getElementById("battleEntry"),
       battleLobby: document.getElementById("battleLobby"),
       battleQuiz: document.getElementById("battleQuiz"),
+      battleFinished: document.getElementById("battleFinished"),
       battleResult: document.getElementById("battleResult"),
       battleBackSoloBtn: document.getElementById("battleBackSoloBtn"),
       battleHostName: document.getElementById("battleHostName"),
@@ -1774,6 +1792,10 @@
       battlePauseOverlay: document.getElementById("battlePauseOverlay"),
       battlePauseTimeText: document.getElementById("battlePauseTimeText"),
       battleResumeBtn: document.getElementById("battleResumeBtn"),
+      battleFinishedMeta: document.getElementById("battleFinishedMeta"),
+      battleFinishedStatusList: document.getElementById("battleFinishedStatusList"),
+      battleFinishedSummary: document.getElementById("battleFinishedSummary"),
+      battleFinishedDetail: document.getElementById("battleFinishedDetail"),
       battleResultMeta: document.getElementById("battleResultMeta"),
       battleRematchBtn: document.getElementById("battleRematchBtn"),
       openBattleRecordsFromResultBtn: document.getElementById("openBattleRecordsFromResultBtn"),
@@ -2509,6 +2531,7 @@
       els.battleEntry.classList.remove("hidden");
       els.battleLobby.classList.add("hidden");
       els.battleQuiz.classList.add("hidden");
+      els.battleFinished.classList.add("hidden");
       els.battleResult.classList.add("hidden");
       els.battleHostName.value = battleState.nickname || state.username;
       els.battleJoinName.value = battleState.nickname || state.username;
@@ -2677,6 +2700,9 @@
         battleState.roomCode = message.roomCode;
         els.battleEntry.classList.add("hidden");
         els.battleLobby.classList.remove("hidden");
+        els.battleQuiz.classList.add("hidden");
+        els.battleFinished.classList.add("hidden");
+        els.battleResult.classList.add("hidden");
         renderBattleLobby();
         return;
       }
@@ -2728,15 +2754,20 @@
       return map[status] || status;
     }
 
-    function renderBattleStatusList() {
-      els.battleStatusList.innerHTML = "";
+    function renderBattleStatusItems(container) {
+      container.innerHTML = "";
       battleState.players.forEach((player) => {
         const status = battleState.statuses[player.id]?.status || "waiting";
         const pill = document.createElement("div");
         pill.className = `status-pill ${status === "paused" ? "paused" : ""} ${status === "finished" ? "finished" : ""}`;
         pill.innerHTML = `<span>${player.nickname}</span><span>${status === "paused" && player.id !== battleState.peerId ? `${player.nickname}已暂停` : battleStatusText(status)}</span>`;
-        els.battleStatusList.appendChild(pill);
+        container.appendChild(pill);
       });
+    }
+
+    function renderBattleStatusList() {
+      renderBattleStatusItems(els.battleStatusList);
+      renderBattleStatusItems(els.battleFinishedStatusList);
     }
 
     function startBattleAsHost() {
@@ -2783,6 +2814,7 @@
 
       els.battleEntry.classList.add("hidden");
       els.battleLobby.classList.add("hidden");
+      els.battleFinished.classList.add("hidden");
       els.battleResult.classList.add("hidden");
       els.battleQuiz.classList.remove("hidden");
       els.battleQuizRoom.textContent = battleState.roomCode;
@@ -2985,6 +3017,7 @@
       const result = buildLocalBattleResult();
       updateBattleStatus(battleState.peerId, { status: "finished", pauseCount: battleState.pauseCount, pauseTotalMs: battleState.pauseTotalMs });
       setBattleControlsDisabled(true);
+      renderBattleFinished(result);
 
       if (battleState.isHost) {
         battleState.results[battleState.peerId] = result;
@@ -3048,11 +3081,67 @@
       };
     }
 
+    function createBattleRankingRow(player, rankLabel = player.rank) {
+      const row = document.createElement("div");
+      row.className = `ranking-row ${player.outcome === "胜" ? "winner" : ""} ${player.outcome === "平局" ? "tie" : ""}`;
+      row.innerHTML = `
+        <div class="rank-num">${rankLabel}</div>
+        <div><strong>${player.outcome === "胜" ? "🏆 " : ""}${player.username}</strong><div class="battle-record-meta">${player.outcome || "已完成"}</div></div>
+        <div><strong>${player.score}分</strong><div class="battle-record-meta">${player.accuracy}% · ${player.elapsedText}</div></div>
+      `;
+      return row;
+    }
+
+    function createBattlePlayerDetail(player, titleText = `${player.username} · ${player.outcome || "已完成"}`) {
+      const detail = document.createElement("article");
+      detail.className = "battle-detail-card";
+      detail.innerHTML = `
+        <h3>${titleText}</h3>
+        <div class="metric-grid">
+          <div class="metric"><span>总题数</span><strong>${player.totalQuestions}</strong></div>
+          <div class="metric"><span>正确</span><strong>${player.correctCount}</strong></div>
+          <div class="metric"><span>错误</span><strong>${player.wrongCount}</strong></div>
+          <div class="metric"><span>跳过</span><strong>${player.skippedCount}</strong></div>
+          <div class="metric"><span>暂停次数</span><strong>${player.pauseCount}</strong></div>
+          <div class="metric"><span>暂停时长</span><strong>${player.pauseTotalText}</strong></div>
+          <div class="metric"><span>得分</span><strong>${player.score}</strong></div>
+          <div class="metric"><span>用时</span><strong>${player.elapsedText}</strong></div>
+        </div>
+      `;
+      const review = document.createElement("div");
+      review.className = "detail-review";
+      renderReviewItems(review, player.reviewItems || [], "没有错题或跳题。");
+      detail.appendChild(review);
+      return detail;
+    }
+
+    function renderBattleFinished(result) {
+      const displayResult = {
+        ...result,
+        username: result.username || "你",
+        outcome: "已完成",
+        rank: "完"
+      };
+      els.battleQuiz.classList.add("hidden");
+      els.battleLobby.classList.add("hidden");
+      els.battleEntry.classList.add("hidden");
+      els.battleResult.classList.add("hidden");
+      els.battlePauseOverlay.classList.add("hidden");
+      els.battleFinished.classList.remove("hidden");
+      els.battleFinishedMeta.textContent = `你已完成 ${result.totalQuestions} 题，得分 ${result.score} 分，正确率 ${result.accuracy}%。等待其他玩家完成后会进入最终结算。`;
+      els.battleFinishedSummary.innerHTML = "";
+      els.battleFinishedDetail.innerHTML = "";
+      els.battleFinishedSummary.appendChild(createBattleRankingRow(displayResult, "完"));
+      els.battleFinishedDetail.appendChild(createBattlePlayerDetail(displayResult));
+      renderBattleStatusList();
+    }
+
     function renderBattleResult(record) {
       stopBattleTimer();
       els.battleQuiz.classList.add("hidden");
       els.battleLobby.classList.add("hidden");
       els.battleEntry.classList.add("hidden");
+      els.battleFinished.classList.add("hidden");
       els.battleResult.classList.remove("hidden");
       els.battleRematchBtn.style.display = battleState.isHost ? "" : "none";
       els.battleResultMeta.textContent = `${formatDateTime(record.time)} · 房间 ${record.roomCode} · ${record.questionCount} 题`;
@@ -3060,35 +3149,8 @@
       els.battleDetailList.innerHTML = "";
 
       record.players.forEach((player) => {
-        const row = document.createElement("div");
-        row.className = `ranking-row ${player.outcome === "胜" ? "winner" : ""} ${player.outcome === "平局" ? "tie" : ""}`;
-        row.innerHTML = `
-          <div class="rank-num">${player.rank}</div>
-          <div><strong>${player.outcome === "胜" ? "🏆 " : ""}${player.username}</strong><div class="battle-record-meta">${player.outcome}</div></div>
-          <div><strong>${player.score}分</strong><div class="battle-record-meta">${player.accuracy}% · ${player.elapsedText}</div></div>
-        `;
-        els.battleRankingList.appendChild(row);
-
-        const detail = document.createElement("article");
-        detail.className = "battle-detail-card";
-        detail.innerHTML = `
-          <h3>${player.username} · ${player.outcome}</h3>
-          <div class="metric-grid">
-            <div class="metric"><span>总题数</span><strong>${player.totalQuestions}</strong></div>
-            <div class="metric"><span>正确</span><strong>${player.correctCount}</strong></div>
-            <div class="metric"><span>错误</span><strong>${player.wrongCount}</strong></div>
-            <div class="metric"><span>跳过</span><strong>${player.skippedCount}</strong></div>
-            <div class="metric"><span>暂停次数</span><strong>${player.pauseCount}</strong></div>
-            <div class="metric"><span>暂停时长</span><strong>${player.pauseTotalText}</strong></div>
-            <div class="metric"><span>得分</span><strong>${player.score}</strong></div>
-            <div class="metric"><span>用时</span><strong>${player.elapsedText}</strong></div>
-          </div>
-        `;
-        const review = document.createElement("div");
-        review.className = "detail-review";
-        renderReviewItems(review, player.reviewItems || [], "没有错题或跳题。");
-        detail.appendChild(review);
-        els.battleDetailList.appendChild(detail);
+        els.battleRankingList.appendChild(createBattleRankingRow(player));
+        els.battleDetailList.appendChild(createBattlePlayerDetail(player));
       });
     }
 
@@ -3143,8 +3205,12 @@
     }
 
     function handleBattleKeydown(event) {
-      if (!els.battlePanel.classList.contains("active") || els.battleQuiz.classList.contains("hidden")) {
+      if (!els.battlePanel.classList.contains("active")) {
         return false;
+      }
+
+      if (els.battleQuiz.classList.contains("hidden")) {
+        return true;
       }
 
       if (battleState.isPaused) {

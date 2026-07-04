@@ -147,6 +147,31 @@
       display: none !important;
     }
 
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 6px;
+      border: 1px solid rgba(220, 231, 244, 0.92);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: 0 12px 34px rgba(43, 76, 126, 0.10);
+    }
+
+    .mode-tab {
+      min-height: 48px;
+      color: #47566c;
+      font-weight: 900;
+      border-radius: 13px;
+      background: transparent;
+    }
+
+    .mode-tab.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--blue), var(--mint));
+      box-shadow: 0 12px 26px rgba(47, 111, 237, 0.22);
+    }
+
     .practice {
       padding: clamp(20px, 4.2vw, 40px);
     }
@@ -869,6 +894,251 @@
       gap: 10px;
     }
 
+    .battle-panel,
+    .battle-records-panel {
+      display: none;
+      padding: clamp(22px, 4.4vw, 42px);
+    }
+
+    .battle-panel.active,
+    .battle-records-panel.active {
+      display: block;
+    }
+
+    .battle-section.hidden,
+    .battle-quiz.hidden,
+    .battle-result.hidden,
+    .battle-record-detail.hidden {
+      display: none;
+    }
+
+    .battle-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .battle-head h2,
+    .battle-result h2 {
+      margin: 8px 0 6px;
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .battle-head p,
+    .battle-note {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .battle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .battle-card {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #f9fcff;
+    }
+
+    .battle-card h3 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .battle-input {
+      width: 100%;
+      height: 50px;
+      padding: 0 14px;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 800;
+      border: 2px solid #cfddec;
+      border-radius: 13px;
+      outline: none;
+      background: #ffffff;
+    }
+
+    .battle-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 5px rgba(47, 111, 237, 0.12);
+    }
+
+    .battle-message {
+      min-height: 26px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .room-code {
+      padding: 16px;
+      color: var(--blue-dark);
+      font-size: clamp(34px, 8vw, 58px);
+      font-weight: 900;
+      letter-spacing: 0;
+      border: 1px solid rgba(47, 111, 237, 0.18);
+      border-radius: 18px;
+      background: rgba(47, 111, 237, 0.08);
+      text-align: center;
+    }
+
+    .battle-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .player-list,
+    .battle-status-list,
+    .ranking-list,
+    .battle-detail-list,
+    .battle-record-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .player-row,
+    .status-pill,
+    .ranking-row,
+    .battle-detail-card,
+    .battle-record-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #ffffff;
+    }
+
+    .player-row,
+    .status-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      font-weight: 800;
+    }
+
+    .status-pill.paused {
+      color: #9a6b00;
+      background: #fff8d8;
+      border-color: #f2df88;
+    }
+
+    .status-pill.finished {
+      color: #087a55;
+      background: #e9fbf3;
+      border-color: #b9eed7;
+    }
+
+    .battle-quiz-card {
+      position: relative;
+    }
+
+    .battle-question-hidden .question {
+      color: transparent;
+      text-shadow: none;
+    }
+
+    .battle-question-hidden .question::after {
+      content: "已暂停";
+      color: var(--muted);
+      font-size: clamp(34px, 8vw, 58px);
+    }
+
+    .ranking-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .ranking-row.winner {
+      border-color: #b9eed7;
+      background: #e9fbf3;
+    }
+
+    .ranking-row.tie {
+      border-color: #f2df88;
+      background: #fff8d8;
+    }
+
+    .rank-num {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-weight: 900;
+      border-radius: 12px;
+      background: var(--blue);
+    }
+
+    .battle-detail-card,
+    .battle-record-item {
+      padding: 14px;
+    }
+
+    .battle-detail-card h3,
+    .battle-record-item h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .metric {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f9fcff;
+      text-align: center;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 18px;
+    }
+
+    .battle-record-item summary {
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .battle-record-meta {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
     .correct-flash {
       animation: correctFlash 520ms ease;
     }
@@ -938,8 +1208,13 @@
 
       .stats,
       .result-summary,
-      .detail-summary {
+      .detail-summary,
+      .metric-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .battle-grid {
+        grid-template-columns: 1fr;
       }
 
       .question {
@@ -978,12 +1253,15 @@
 
       .practice,
       .result,
-      .user-panel {
+      .user-panel,
+      .battle-panel,
+      .battle-records-panel {
         padding: 18px;
       }
 
       .user-head,
-      .detail-head {
+      .detail-head,
+      .battle-head {
         display: grid;
       }
 
@@ -994,6 +1272,14 @@
 
       .history-score {
         justify-items: start;
+      }
+
+      .mode-tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .ranking-row {
+        grid-template-columns: auto 1fr;
       }
 
       .stat,
@@ -1018,6 +1304,7 @@
       }
     }
   </style>
+  <script src="https://unpkg.com/peerjs@1.5.1/dist/peerjs.min.js"></script>
 </head>
 <body>
   <main class="page">
@@ -1034,6 +1321,12 @@
         <button class="restart" id="restartTop" type="button">重新开始</button>
       </div>
     </header>
+
+    <nav class="mode-tabs" aria-label="模式切换">
+      <button class="mode-tab active" id="soloModeBtn" type="button">单人练习</button>
+      <button class="mode-tab" id="battleModeBtn" type="button">联机对战</button>
+      <button class="mode-tab" id="battleRecordsBtn" type="button">对战记录</button>
+    </nav>
 
     <section class="panel practice" id="practicePanel" aria-live="polite">
       <div class="progress-line" id="progressLine"></div>
@@ -1205,6 +1498,155 @@
         <div class="detail-review" id="detailReview"></div>
       </div>
     </section>
+
+    <section class="panel battle-panel" id="battlePanel" aria-live="polite">
+      <div class="battle-section" id="battleEntry">
+        <div class="battle-head">
+          <div>
+            <div class="badge">联机对战</div>
+            <h2>和同伴一起口算</h2>
+            <p>房主创建房间并生成同一套题，其他玩家输入房间号加入。PeerJS 负责设备间连接。</p>
+          </div>
+          <button class="small-action" id="battleBackSoloBtn" type="button">返回单人</button>
+        </div>
+
+        <div class="battle-grid">
+          <div class="battle-card">
+            <h3>创建房间</h3>
+            <label for="battleHostName">昵称</label>
+            <input class="battle-input" id="battleHostName" type="text" maxlength="20" placeholder="输入你的昵称">
+            <div class="count-picker">
+              <div class="count-picker-label">题目数量</div>
+              <div class="count-options" id="battleCountOptions" role="group" aria-label="选择对战题目数">
+                <button class="count-option active" type="button" data-count="20">20题</button>
+                <button class="count-option" type="button" data-count="60">60题</button>
+                <button class="count-option" type="button" data-count="100">100题</button>
+              </div>
+            </div>
+            <button class="primary" id="createBattleRoomBtn" type="button">创建房间</button>
+          </div>
+
+          <div class="battle-card">
+            <h3>加入房间</h3>
+            <label for="battleJoinName">昵称</label>
+            <input class="battle-input" id="battleJoinName" type="text" maxlength="20" placeholder="输入你的昵称">
+            <label for="battleRoomInput">房间号</label>
+            <input class="battle-input" id="battleRoomInput" type="text" maxlength="4" inputmode="numeric" placeholder="4位房间号">
+            <button class="secondary" id="joinBattleRoomBtn" type="button">加入房间</button>
+          </div>
+        </div>
+        <div class="battle-message" id="battleMessage">准备联机时，请确保双方都能访问互联网加载 PeerJS。</div>
+      </div>
+
+      <div class="battle-section hidden" id="battleLobby">
+        <div class="battle-head">
+          <div>
+            <div class="badge" id="battleRoleBadge">等待大厅</div>
+            <h2>房间号</h2>
+            <div class="room-code" id="battleRoomCode">0000</div>
+            <p class="battle-note" id="battleLobbyNote">等待玩家加入。</p>
+          </div>
+          <button class="small-action" id="leaveBattleBtn" type="button">退出房间</button>
+        </div>
+
+        <div class="battle-toolbar">
+          <h3>玩家列表</h3>
+          <button class="primary" id="startBattleBtn" type="button">开始对战</button>
+        </div>
+        <div class="player-list" id="battlePlayerList"></div>
+      </div>
+
+      <div class="battle-quiz hidden" id="battleQuiz">
+        <div class="battle-toolbar">
+          <div>
+            <div class="badge">对战进行中</div>
+            <p class="battle-note">房间 <strong id="battleQuizRoom">0000</strong> · <span id="battleQuizCount">20</span> 题</p>
+          </div>
+          <div class="battle-note" id="battlePeerStatus">连接中</div>
+        </div>
+
+        <div class="battle-status-list" id="battleStatusList"></div>
+
+        <div class="battle-quiz-card" id="battleQuizCard">
+          <div class="stats" aria-label="对战统计">
+            <div class="stat">
+              <span>得分</span>
+              <strong id="battleScoreText">0</strong>
+            </div>
+            <div class="stat">
+              <span>当前题号</span>
+              <strong id="battleQuestionNumber">1 / 20</strong>
+            </div>
+            <div class="stat">
+              <span>剩余题目</span>
+              <strong id="battleRemainingText">20</strong>
+            </div>
+            <div class="stat">
+              <span>用时</span>
+              <strong id="battleTimerText">00:00</strong>
+            </div>
+          </div>
+
+          <div class="question-zone">
+            <div class="question-label" id="battleQuestionLabel">第 1 题</div>
+            <div class="question" id="battleQuestionText">0 + 0</div>
+
+            <div class="answer-row">
+              <label for="battleAnswerInput">你的答案</label>
+              <input class="answer" id="battleAnswerInput" type="number" inputmode="numeric" autocomplete="off" placeholder="输入答案">
+            </div>
+
+            <div class="feedback" id="battleFeedbackText">按回车提交，按空格跳过</div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="battleSubmitBtn" type="button">提交答案</button>
+            <button class="pause-action" id="battlePauseBtn" type="button">暂停练习</button>
+            <button class="secondary" id="battleSkipBtn" type="button">跳过本题</button>
+          </div>
+
+          <div class="pause-overlay hidden" id="battlePauseOverlay" role="dialog" aria-modal="true" aria-labelledby="battlePauseTitle">
+            <div class="pause-card">
+              <div class="badge">已暂停</div>
+              <h2 id="battlePauseTitle">对战已暂停</h2>
+              <p>当前题目已隐藏，计时器已经停止。其他玩家可继续答题。</p>
+              <div class="pause-time">当前用时 <strong id="battlePauseTimeText">00:00</strong></div>
+              <button class="primary" id="battleResumeBtn" type="button">继续</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-result hidden" id="battleResult">
+        <div class="battle-head">
+          <div>
+            <div class="badge">对战结算</div>
+            <h2>本局排名</h2>
+            <p class="battle-note" id="battleResultMeta"></p>
+          </div>
+          <div class="top-actions">
+            <button class="primary" id="battleRematchBtn" type="button">再来一局</button>
+            <button class="secondary" id="openBattleRecordsFromResultBtn" type="button">查看对战记录</button>
+          </div>
+        </div>
+
+        <div class="ranking-list" id="battleRankingList"></div>
+        <h3 class="review-title">玩家详细数据</h3>
+        <div class="battle-detail-list" id="battleDetailList"></div>
+      </div>
+    </section>
+
+    <section class="panel battle-records-panel" id="battleRecordsPanel" aria-live="polite">
+      <div class="battle-head">
+        <div>
+          <div class="badge">对战记录</div>
+          <h2>联机历史</h2>
+          <p>记录保存在当前浏览器中，最新对战显示在最前。</p>
+        </div>
+        <button class="small-action" id="battleRecordsBackBtn" type="button">返回单人</button>
+      </div>
+      <div class="battle-record-list" id="battleRecordList"></div>
+    </section>
   </main>
 
   <script>
@@ -1214,7 +1656,8 @@
     const DEFAULT_USERNAME = "小练习者";
     const STORAGE_KEYS = {
       username: "mentalMath100.username",
-      records: "mentalMath100.records"
+      records: "mentalMath100.records",
+      battleRecords: "mentalMath100.battleRecords"
     };
 
     const state = {
@@ -1288,7 +1731,87 @@
       missedText: document.getElementById("missedText"),
       resultTitle: document.getElementById("resultTitle"),
       resultBadge: document.getElementById("resultBadge"),
-      reviewList: document.getElementById("reviewList")
+      reviewList: document.getElementById("reviewList"),
+      soloModeBtn: document.getElementById("soloModeBtn"),
+      battleModeBtn: document.getElementById("battleModeBtn"),
+      battleRecordsBtn: document.getElementById("battleRecordsBtn"),
+      battlePanel: document.getElementById("battlePanel"),
+      battleRecordsPanel: document.getElementById("battleRecordsPanel"),
+      battleEntry: document.getElementById("battleEntry"),
+      battleLobby: document.getElementById("battleLobby"),
+      battleQuiz: document.getElementById("battleQuiz"),
+      battleResult: document.getElementById("battleResult"),
+      battleBackSoloBtn: document.getElementById("battleBackSoloBtn"),
+      battleHostName: document.getElementById("battleHostName"),
+      battleJoinName: document.getElementById("battleJoinName"),
+      battleRoomInput: document.getElementById("battleRoomInput"),
+      battleCountOptions: document.getElementById("battleCountOptions"),
+      createBattleRoomBtn: document.getElementById("createBattleRoomBtn"),
+      joinBattleRoomBtn: document.getElementById("joinBattleRoomBtn"),
+      battleMessage: document.getElementById("battleMessage"),
+      battleRoleBadge: document.getElementById("battleRoleBadge"),
+      battleRoomCode: document.getElementById("battleRoomCode"),
+      battleLobbyNote: document.getElementById("battleLobbyNote"),
+      leaveBattleBtn: document.getElementById("leaveBattleBtn"),
+      startBattleBtn: document.getElementById("startBattleBtn"),
+      battlePlayerList: document.getElementById("battlePlayerList"),
+      battleQuizRoom: document.getElementById("battleQuizRoom"),
+      battleQuizCount: document.getElementById("battleQuizCount"),
+      battlePeerStatus: document.getElementById("battlePeerStatus"),
+      battleStatusList: document.getElementById("battleStatusList"),
+      battleQuizCard: document.getElementById("battleQuizCard"),
+      battleScoreText: document.getElementById("battleScoreText"),
+      battleQuestionNumber: document.getElementById("battleQuestionNumber"),
+      battleRemainingText: document.getElementById("battleRemainingText"),
+      battleTimerText: document.getElementById("battleTimerText"),
+      battleQuestionLabel: document.getElementById("battleQuestionLabel"),
+      battleQuestionText: document.getElementById("battleQuestionText"),
+      battleAnswerInput: document.getElementById("battleAnswerInput"),
+      battleFeedbackText: document.getElementById("battleFeedbackText"),
+      battleSubmitBtn: document.getElementById("battleSubmitBtn"),
+      battlePauseBtn: document.getElementById("battlePauseBtn"),
+      battleSkipBtn: document.getElementById("battleSkipBtn"),
+      battlePauseOverlay: document.getElementById("battlePauseOverlay"),
+      battlePauseTimeText: document.getElementById("battlePauseTimeText"),
+      battleResumeBtn: document.getElementById("battleResumeBtn"),
+      battleResultMeta: document.getElementById("battleResultMeta"),
+      battleRematchBtn: document.getElementById("battleRematchBtn"),
+      openBattleRecordsFromResultBtn: document.getElementById("openBattleRecordsFromResultBtn"),
+      battleRankingList: document.getElementById("battleRankingList"),
+      battleDetailList: document.getElementById("battleDetailList"),
+      battleRecordsBackBtn: document.getElementById("battleRecordsBackBtn"),
+      battleRecordList: document.getElementById("battleRecordList")
+    };
+
+    const battleState = {
+      peer: null,
+      hostConnection: null,
+      connections: new Map(),
+      isHost: false,
+      peerId: "",
+      roomCode: "",
+      nickname: "",
+      questionCount: DEFAULT_QUESTION_COUNT,
+      players: [],
+      statuses: {},
+      questions: [],
+      results: {},
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      skippedCount: 0,
+      reviewItems: [],
+      startTime: 0,
+      elapsedMs: 0,
+      timerId: null,
+      isPlaying: false,
+      isPaused: false,
+      isFinished: false,
+      pauseStartedAt: 0,
+      pauseCount: 0,
+      pauseTotalMs: 0,
+      activeRecord: null
     };
 
     function randomInt(min, max) {
@@ -1341,6 +1864,27 @@
       state.records = records;
       if (storageAvailable) {
         window.localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(records));
+      }
+    }
+
+    function loadBattleRecords() {
+      if (!storageAvailable) {
+        return [];
+      }
+
+      try {
+        const rawRecords = window.localStorage.getItem(STORAGE_KEYS.battleRecords);
+        const records = rawRecords ? JSON.parse(rawRecords) : [];
+        return Array.isArray(records) ? records : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveBattleRecord(record) {
+      const records = [record, ...loadBattleRecords()];
+      if (storageAvailable) {
+        window.localStorage.setItem(STORAGE_KEYS.battleRecords, JSON.stringify(records));
       }
     }
 
@@ -1863,6 +2407,769 @@
       hideRecordDetail();
     }
 
+    function setMode(mode) {
+      [els.soloModeBtn, els.battleModeBtn, els.battleRecordsBtn].forEach((button) => {
+        button.classList.remove("active");
+      });
+      els.practicePanel.classList.add("view-hidden");
+      els.resultPanel.classList.add("view-hidden");
+      els.userPanel.classList.remove("active");
+      els.battlePanel.classList.remove("active");
+      els.battleRecordsPanel.classList.remove("active");
+
+      if (mode === "battle") {
+        els.battleModeBtn.classList.add("active");
+        els.battlePanel.classList.add("active");
+        els.restartTop.classList.add("view-hidden");
+        showBattleEntry();
+        return;
+      }
+
+      if (mode === "battleRecords") {
+        els.battleRecordsBtn.classList.add("active");
+        els.restartTop.classList.add("view-hidden");
+        renderBattleRecords();
+        els.battleRecordsPanel.classList.add("active");
+        return;
+      }
+
+      els.soloModeBtn.classList.add("active");
+      els.restartTop.classList.remove("view-hidden");
+      els.practicePanel.classList.remove("view-hidden");
+      els.resultPanel.classList.remove("view-hidden");
+    }
+
+    function setBattleMessage(message) {
+      els.battleMessage.textContent = message;
+    }
+
+    function roomPeerId(roomCode) {
+      return `mental-math-room-${roomCode}`;
+    }
+
+    function randomRoomCode() {
+      return String(randomInt(1000, 9999));
+    }
+
+    function requirePeerJS() {
+      if (typeof window.Peer === "undefined") {
+        setBattleMessage("PeerJS 尚未加载完成，请确认网络可访问 CDN 后刷新页面。");
+        return false;
+      }
+      return true;
+    }
+
+    function cleanupBattlePeer() {
+      if (battleState.timerId) {
+        window.clearInterval(battleState.timerId);
+        battleState.timerId = null;
+      }
+      battleState.connections.forEach((conn) => conn.close());
+      battleState.connections.clear();
+      if (battleState.hostConnection) {
+        battleState.hostConnection.close();
+      }
+      battleState.hostConnection = null;
+      if (battleState.peer) {
+        battleState.peer.destroy();
+      }
+      battleState.peer = null;
+    }
+
+    function resetBattleState(keepNickname = true) {
+      const nickname = keepNickname ? battleState.nickname : "";
+      cleanupBattlePeer();
+      battleState.isHost = false;
+      battleState.peerId = "";
+      battleState.roomCode = "";
+      battleState.nickname = nickname;
+      battleState.questionCount = DEFAULT_QUESTION_COUNT;
+      battleState.players = [];
+      battleState.statuses = {};
+      battleState.questions = [];
+      battleState.results = {};
+      battleState.currentIndex = 0;
+      battleState.score = 0;
+      battleState.correctCount = 0;
+      battleState.wrongCount = 0;
+      battleState.skippedCount = 0;
+      battleState.reviewItems = [];
+      battleState.startTime = 0;
+      battleState.elapsedMs = 0;
+      battleState.isPlaying = false;
+      battleState.isPaused = false;
+      battleState.isFinished = false;
+      battleState.pauseStartedAt = 0;
+      battleState.pauseCount = 0;
+      battleState.pauseTotalMs = 0;
+      battleState.activeRecord = null;
+    }
+
+    function showBattleEntry() {
+      els.battleEntry.classList.remove("hidden");
+      els.battleLobby.classList.add("hidden");
+      els.battleQuiz.classList.add("hidden");
+      els.battleResult.classList.add("hidden");
+      els.battleHostName.value = battleState.nickname || state.username;
+      els.battleJoinName.value = battleState.nickname || state.username;
+      setBattleMessage("创建房间后，把 4 位房间号告诉同伴即可。");
+    }
+
+    function selectBattleQuestionCount(count) {
+      battleState.questionCount = count;
+      els.battleCountOptions.querySelectorAll(".count-option").forEach((button) => {
+        button.classList.toggle("active", Number(button.dataset.count) === count);
+      });
+    }
+
+    function sendBattle(conn, message) {
+      if (conn && conn.open) {
+        conn.send(message);
+      }
+    }
+
+    function broadcastBattle(message) {
+      battleState.connections.forEach((conn) => sendBattle(conn, message));
+    }
+
+    function updateBattleStatus(playerId, patch) {
+      battleState.statuses[playerId] = {
+        ...(battleState.statuses[playerId] || {}),
+        ...patch
+      };
+    }
+
+    function playerName(playerId) {
+      return battleState.players.find((player) => player.id === playerId)?.nickname || "玩家";
+    }
+
+    function hostBroadcastLobby() {
+      const payload = {
+        type: "lobby",
+        roomCode: battleState.roomCode,
+        players: battleState.players,
+        statuses: battleState.statuses,
+        questionCount: battleState.questionCount
+      };
+      broadcastBattle(payload);
+      renderBattleLobby();
+    }
+
+    function createBattleRoom() {
+      if (!requirePeerJS()) {
+        return;
+      }
+
+      resetBattleState(false);
+      battleState.isHost = true;
+      battleState.nickname = (els.battleHostName.value.trim() || state.username || DEFAULT_USERNAME).slice(0, 20);
+      battleState.questionCount = Number(els.battleCountOptions.querySelector(".count-option.active")?.dataset.count || DEFAULT_QUESTION_COUNT);
+      battleState.roomCode = randomRoomCode();
+      setBattleMessage("正在创建房间...");
+
+      battleState.peer = new window.Peer(roomPeerId(battleState.roomCode));
+      battleState.peer.on("open", (id) => {
+        battleState.peerId = id;
+        battleState.players = [{ id, nickname: battleState.nickname, isHost: true }];
+        battleState.statuses = { [id]: { status: "waiting", pauseCount: 0, pauseTotalMs: 0 } };
+        els.battleEntry.classList.add("hidden");
+        els.battleLobby.classList.remove("hidden");
+        renderBattleLobby();
+      });
+      battleState.peer.on("connection", setupHostConnection);
+      battleState.peer.on("error", () => {
+        setBattleMessage("房间创建失败，可能房间号冲突或 PeerJS 服务不可用，请重试。");
+      });
+    }
+
+    function joinBattleRoom() {
+      if (!requirePeerJS()) {
+        return;
+      }
+
+      const roomCode = els.battleRoomInput.value.trim();
+      if (!/^\d{4}$/.test(roomCode)) {
+        setBattleMessage("请输入 4 位房间号。");
+        return;
+      }
+
+      resetBattleState(false);
+      battleState.isHost = false;
+      battleState.nickname = (els.battleJoinName.value.trim() || state.username || DEFAULT_USERNAME).slice(0, 20);
+      battleState.roomCode = roomCode;
+      setBattleMessage("正在加入房间...");
+
+      battleState.peer = new window.Peer();
+      battleState.peer.on("open", (id) => {
+        battleState.peerId = id;
+        battleState.hostConnection = battleState.peer.connect(roomPeerId(roomCode), { reliable: true });
+        battleState.hostConnection.on("open", () => {
+          sendBattle(battleState.hostConnection, {
+            type: "join",
+            player: { id, nickname: battleState.nickname, isHost: false }
+          });
+        });
+        setupGuestConnection(battleState.hostConnection);
+      });
+      battleState.peer.on("error", () => {
+        setBattleMessage("加入失败，请确认房间号和网络。");
+      });
+    }
+
+    function setupHostConnection(conn) {
+      battleState.connections.set(conn.peer, conn);
+      conn.on("data", (message) => handleHostMessage(conn, message));
+      conn.on("close", () => {
+        battleState.connections.delete(conn.peer);
+        updateBattleStatus(conn.peer, { status: "offline" });
+        hostBroadcastLobby();
+      });
+    }
+
+    function setupGuestConnection(conn) {
+      conn.on("data", handleGuestMessage);
+      conn.on("close", () => {
+        els.battlePeerStatus.textContent = "已断开连接";
+        setBattleMessage("与房主连接已断开。");
+      });
+    }
+
+    function handleHostMessage(conn, message) {
+      if (!message || !message.type) {
+        return;
+      }
+
+      if (message.type === "join") {
+        const player = message.player;
+        if (!battleState.players.some((item) => item.id === player.id)) {
+          battleState.players.push(player);
+        }
+        updateBattleStatus(player.id, { status: "waiting", pauseCount: 0, pauseTotalMs: 0 });
+        hostBroadcastLobby();
+        return;
+      }
+
+      if (message.type === "status") {
+        updateBattleStatus(message.playerId, message.status);
+        broadcastBattle({ type: "status", statuses: battleState.statuses });
+        renderBattleStatusList();
+        return;
+      }
+
+      if (message.type === "finish") {
+        battleState.results[message.result.playerId] = message.result;
+        updateBattleStatus(message.result.playerId, { status: "finished" });
+        broadcastBattle({ type: "status", statuses: battleState.statuses });
+        renderBattleStatusList();
+        maybeFinishBattleAsHost();
+      }
+    }
+
+    function handleGuestMessage(message) {
+      if (!message || !message.type) {
+        return;
+      }
+
+      if (message.type === "lobby") {
+        battleState.players = message.players;
+        battleState.statuses = message.statuses || {};
+        battleState.questionCount = message.questionCount;
+        battleState.roomCode = message.roomCode;
+        els.battleEntry.classList.add("hidden");
+        els.battleLobby.classList.remove("hidden");
+        renderBattleLobby();
+        return;
+      }
+
+      if (message.type === "start") {
+        startBattleFromPayload(message);
+        return;
+      }
+
+      if (message.type === "status") {
+        battleState.statuses = message.statuses || {};
+        renderBattleStatusList();
+        return;
+      }
+
+      if (message.type === "result") {
+        battleState.activeRecord = message.record;
+        saveBattleRecord(message.record);
+        renderBattleResult(message.record);
+      }
+    }
+
+    function renderBattleLobby() {
+      els.battleRoomCode.textContent = battleState.roomCode || "0000";
+      els.battleRoleBadge.textContent = battleState.isHost ? "房主大厅" : "玩家大厅";
+      els.battleLobbyNote.textContent = battleState.isHost
+        ? `本局 ${battleState.questionCount} 题，等待玩家加入后可开始。`
+        : `等待房主开始，本局 ${battleState.questionCount} 题。`;
+      els.startBattleBtn.style.display = battleState.isHost ? "" : "none";
+      els.battlePlayerList.innerHTML = "";
+
+      battleState.players.forEach((player) => {
+        const row = document.createElement("div");
+        row.className = "player-row";
+        const status = battleState.statuses[player.id]?.status || "waiting";
+        row.innerHTML = `<span>${player.nickname}${player.isHost ? "（房主）" : ""}</span><span>${battleStatusText(status)}</span>`;
+        els.battlePlayerList.appendChild(row);
+      });
+    }
+
+    function battleStatusText(status) {
+      const map = {
+        waiting: "等待中",
+        playing: "答题中",
+        paused: "已暂停",
+        finished: "已完成",
+        offline: "已离线"
+      };
+      return map[status] || status;
+    }
+
+    function renderBattleStatusList() {
+      els.battleStatusList.innerHTML = "";
+      battleState.players.forEach((player) => {
+        const status = battleState.statuses[player.id]?.status || "waiting";
+        const pill = document.createElement("div");
+        pill.className = `status-pill ${status === "paused" ? "paused" : ""} ${status === "finished" ? "finished" : ""}`;
+        pill.innerHTML = `<span>${player.nickname}</span><span>${status === "paused" && player.id !== battleState.peerId ? `${player.nickname}已暂停` : battleStatusText(status)}</span>`;
+        els.battleStatusList.appendChild(pill);
+      });
+    }
+
+    function startBattleAsHost() {
+      if (!battleState.isHost) {
+        return;
+      }
+
+      const questions = Array.from({ length: battleState.questionCount }, createProblem);
+      const payload = {
+        type: "start",
+        roomCode: battleState.roomCode,
+        questionCount: battleState.questionCount,
+        players: battleState.players,
+        questions
+      };
+      broadcastBattle(payload);
+      startBattleFromPayload(payload);
+    }
+
+    function startBattleFromPayload(payload) {
+      battleState.questions = payload.questions;
+      battleState.players = payload.players;
+      battleState.questionCount = payload.questionCount;
+      battleState.roomCode = payload.roomCode;
+      battleState.results = {};
+      battleState.currentIndex = 0;
+      battleState.score = 0;
+      battleState.correctCount = 0;
+      battleState.wrongCount = 0;
+      battleState.skippedCount = 0;
+      battleState.reviewItems = [];
+      battleState.elapsedMs = 0;
+      battleState.pauseCount = 0;
+      battleState.pauseTotalMs = 0;
+      battleState.isPlaying = true;
+      battleState.isPaused = false;
+      battleState.isFinished = false;
+      updateBattleStatus(battleState.peerId, { status: "playing", pauseCount: 0, pauseTotalMs: 0 });
+      if (battleState.isHost) {
+        broadcastBattle({ type: "status", statuses: battleState.statuses });
+      } else {
+        sendBattle(battleState.hostConnection, { type: "status", playerId: battleState.peerId, status: battleState.statuses[battleState.peerId] });
+      }
+
+      els.battleEntry.classList.add("hidden");
+      els.battleLobby.classList.add("hidden");
+      els.battleResult.classList.add("hidden");
+      els.battleQuiz.classList.remove("hidden");
+      els.battleQuizRoom.textContent = battleState.roomCode;
+      els.battleQuizCount.textContent = battleState.questionCount;
+      els.battlePeerStatus.textContent = battleState.isHost ? "房主端" : "已连接房主";
+      els.battlePauseOverlay.classList.add("hidden");
+      els.battleQuizCard.classList.remove("battle-question-hidden");
+      setBattleControlsDisabled(false);
+      renderBattleStatusList();
+      startBattleTimer();
+      renderBattleQuestion();
+    }
+
+    function startBattleTimer() {
+      stopBattleTimer();
+      battleState.startTime = Date.now() - battleState.elapsedMs;
+      battleState.timerId = window.setInterval(() => {
+        battleState.elapsedMs = Date.now() - battleState.startTime;
+        els.battleTimerText.textContent = formatTime(battleState.elapsedMs);
+      }, 250);
+      els.battleTimerText.textContent = formatTime(battleState.elapsedMs);
+    }
+
+    function stopBattleTimer() {
+      if (battleState.timerId) {
+        window.clearInterval(battleState.timerId);
+        battleState.timerId = null;
+      }
+    }
+
+    function setBattleControlsDisabled(disabled) {
+      els.battleSubmitBtn.disabled = disabled;
+      els.battlePauseBtn.disabled = disabled;
+      els.battleSkipBtn.disabled = disabled;
+      els.battleAnswerInput.disabled = disabled;
+    }
+
+    function renderBattleQuestion() {
+      const problem = battleState.questions[battleState.currentIndex];
+      if (!problem) {
+        return;
+      }
+
+      const remaining = Math.max(battleState.questionCount - battleState.currentIndex, 0);
+      els.battleScoreText.textContent = battleState.score;
+      els.battleQuestionNumber.textContent = `${battleState.currentIndex + 1} / ${battleState.questionCount}`;
+      els.battleRemainingText.textContent = remaining;
+      els.battleQuestionLabel.textContent = `第 ${battleState.currentIndex + 1} 题`;
+      els.battleQuestionText.textContent = problem.text;
+      els.battleAnswerInput.value = "";
+      els.battleFeedbackText.textContent = "按回车提交，按空格跳过";
+      els.battleFeedbackText.className = "feedback";
+      els.battleAnswerInput.focus();
+    }
+
+    function submitBattleAnswer() {
+      if (!battleState.isPlaying || battleState.isPaused || battleState.isFinished) {
+        return;
+      }
+
+      const rawValue = els.battleAnswerInput.value.trim();
+      if (rawValue === "") {
+        els.battleFeedbackText.textContent = "先输入答案再提交";
+        els.battleFeedbackText.className = "feedback bad";
+        return;
+      }
+
+      const problem = battleState.questions[battleState.currentIndex];
+      const userAnswer = Number(rawValue);
+      if (Number.isInteger(userAnswer) && userAnswer === problem.answer) {
+        battleState.score += SCORE_PER_CORRECT;
+        battleState.correctCount += 1;
+        playCorrectSound();
+      } else {
+        battleState.wrongCount += 1;
+        playWrongSound();
+        battleState.reviewItems.push({
+          type: "wrong",
+          index: battleState.currentIndex + 1,
+          question: problem.text,
+          correctAnswer: problem.answer,
+          userAnswer: rawValue
+        });
+      }
+
+      goNextBattleQuestion();
+    }
+
+    function skipBattleQuestion() {
+      if (!battleState.isPlaying || battleState.isPaused || battleState.isFinished) {
+        return;
+      }
+
+      const problem = battleState.questions[battleState.currentIndex];
+      battleState.skippedCount += 1;
+      battleState.reviewItems.push({
+        type: "skipped",
+        index: battleState.currentIndex + 1,
+        question: problem.text,
+        correctAnswer: problem.answer,
+        userAnswer: "未作答"
+      });
+      goNextBattleQuestion();
+    }
+
+    function goNextBattleQuestion() {
+      battleState.currentIndex += 1;
+      if (battleState.currentIndex >= battleState.questionCount) {
+        finishBattleLocal();
+      } else {
+        renderBattleQuestion();
+      }
+    }
+
+    function pauseBattle() {
+      if (!battleState.isPlaying || battleState.isPaused || battleState.isFinished) {
+        return;
+      }
+
+      battleState.elapsedMs = Date.now() - battleState.startTime;
+      battleState.pauseStartedAt = Date.now();
+      battleState.pauseCount += 1;
+      battleState.isPaused = true;
+      stopBattleTimer();
+      els.battlePauseTimeText.textContent = formatTime(battleState.elapsedMs);
+      els.battlePauseOverlay.classList.remove("hidden");
+      els.battleQuizCard.classList.add("battle-question-hidden");
+      setBattleControlsDisabled(true);
+      sendBattleStatus("paused");
+    }
+
+    function resumeBattle() {
+      if (!battleState.isPaused || battleState.isFinished) {
+        return;
+      }
+
+      battleState.pauseTotalMs += Date.now() - battleState.pauseStartedAt;
+      battleState.pauseStartedAt = 0;
+      battleState.isPaused = false;
+      els.battlePauseOverlay.classList.add("hidden");
+      els.battleQuizCard.classList.remove("battle-question-hidden");
+      setBattleControlsDisabled(false);
+      startBattleTimer();
+      sendBattleStatus("playing");
+      els.battleAnswerInput.focus();
+    }
+
+    function sendBattleStatus(status) {
+      updateBattleStatus(battleState.peerId, {
+        status,
+        pauseCount: battleState.pauseCount,
+        pauseTotalMs: battleState.pauseTotalMs
+      });
+      if (battleState.isHost) {
+        broadcastBattle({ type: "status", statuses: battleState.statuses });
+        renderBattleStatusList();
+      } else {
+        sendBattle(battleState.hostConnection, {
+          type: "status",
+          playerId: battleState.peerId,
+          status: battleState.statuses[battleState.peerId]
+        });
+      }
+    }
+
+    function buildLocalBattleResult() {
+      const accuracy = Math.round((battleState.correctCount / battleState.questionCount) * 100);
+      const wrongDetails = battleState.reviewItems
+        .filter((item) => item.type === "wrong")
+        .map((item) => ({ question: item.question, yourAnswer: item.userAnswer, correctAnswer: item.correctAnswer }));
+      const skippedDetails = battleState.reviewItems
+        .filter((item) => item.type === "skipped")
+        .map((item) => ({ question: item.question, correctAnswer: item.correctAnswer }));
+
+      return {
+        playerId: battleState.peerId,
+        username: battleState.nickname,
+        totalQuestions: battleState.questionCount,
+        score: battleState.score,
+        accuracy,
+        elapsedMs: battleState.elapsedMs,
+        elapsedText: formatTime(battleState.elapsedMs),
+        correctCount: battleState.correctCount,
+        wrongCount: battleState.wrongCount,
+        skippedCount: battleState.skippedCount,
+        pauseCount: battleState.pauseCount,
+        pauseTotalMs: battleState.pauseTotalMs,
+        pauseTotalText: formatTime(battleState.pauseTotalMs),
+        wrongDetails,
+        skippedDetails,
+        reviewItems: battleState.reviewItems
+      };
+    }
+
+    function finishBattleLocal() {
+      stopBattleTimer();
+      battleState.elapsedMs = Date.now() - battleState.startTime;
+      battleState.isFinished = true;
+      battleState.isPlaying = false;
+      const result = buildLocalBattleResult();
+      updateBattleStatus(battleState.peerId, { status: "finished", pauseCount: battleState.pauseCount, pauseTotalMs: battleState.pauseTotalMs });
+      setBattleControlsDisabled(true);
+
+      if (battleState.isHost) {
+        battleState.results[battleState.peerId] = result;
+        broadcastBattle({ type: "status", statuses: battleState.statuses });
+        renderBattleStatusList();
+        maybeFinishBattleAsHost();
+      } else {
+        sendBattle(battleState.hostConnection, { type: "finish", result });
+      }
+
+      els.battleFeedbackText.textContent = "已完成，等待其他玩家。";
+      els.battleFeedbackText.className = "feedback ok";
+    }
+
+    function maybeFinishBattleAsHost() {
+      if (battleState.players.length === 0) {
+        return;
+      }
+
+      const allFinished = battleState.players.every((player) => battleState.results[player.id]);
+      if (!allFinished) {
+        return;
+      }
+
+      const record = createBattleRecord();
+      battleState.activeRecord = record;
+      saveBattleRecord(record);
+      broadcastBattle({ type: "result", record });
+      renderBattleResult(record);
+    }
+
+    function rankBattleResults(results) {
+      const sorted = [...results].sort((a, b) => {
+        if (b.accuracy !== a.accuracy) {
+          return b.accuracy - a.accuracy;
+        }
+        return a.elapsedMs - b.elapsedMs;
+      });
+      const top = sorted[0];
+      const tiedTop = sorted.filter((item) => item.accuracy === top.accuracy && item.elapsedMs === top.elapsedMs);
+
+      return sorted.map((item, index) => {
+        const isTopTie = tiedTop.some((winner) => winner.playerId === item.playerId);
+        return {
+          ...item,
+          rank: index + 1,
+          outcome: tiedTop.length > 1 && isTopTie ? "平局" : index === 0 ? "胜" : "负"
+        };
+      });
+    }
+
+    function createBattleRecord() {
+      const rankedPlayers = rankBattleResults(Object.values(battleState.results));
+      return {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        time: new Date().toISOString(),
+        mode: "联机对战",
+        questionCount: battleState.questionCount,
+        roomCode: battleState.roomCode,
+        players: rankedPlayers
+      };
+    }
+
+    function renderBattleResult(record) {
+      stopBattleTimer();
+      els.battleQuiz.classList.add("hidden");
+      els.battleLobby.classList.add("hidden");
+      els.battleEntry.classList.add("hidden");
+      els.battleResult.classList.remove("hidden");
+      els.battleRematchBtn.style.display = battleState.isHost ? "" : "none";
+      els.battleResultMeta.textContent = `${formatDateTime(record.time)} · 房间 ${record.roomCode} · ${record.questionCount} 题`;
+      els.battleRankingList.innerHTML = "";
+      els.battleDetailList.innerHTML = "";
+
+      record.players.forEach((player) => {
+        const row = document.createElement("div");
+        row.className = `ranking-row ${player.outcome === "胜" ? "winner" : ""} ${player.outcome === "平局" ? "tie" : ""}`;
+        row.innerHTML = `
+          <div class="rank-num">${player.rank}</div>
+          <div><strong>${player.outcome === "胜" ? "🏆 " : ""}${player.username}</strong><div class="battle-record-meta">${player.outcome}</div></div>
+          <div><strong>${player.score}分</strong><div class="battle-record-meta">${player.accuracy}% · ${player.elapsedText}</div></div>
+        `;
+        els.battleRankingList.appendChild(row);
+
+        const detail = document.createElement("article");
+        detail.className = "battle-detail-card";
+        detail.innerHTML = `
+          <h3>${player.username} · ${player.outcome}</h3>
+          <div class="metric-grid">
+            <div class="metric"><span>总题数</span><strong>${player.totalQuestions}</strong></div>
+            <div class="metric"><span>正确</span><strong>${player.correctCount}</strong></div>
+            <div class="metric"><span>错误</span><strong>${player.wrongCount}</strong></div>
+            <div class="metric"><span>跳过</span><strong>${player.skippedCount}</strong></div>
+            <div class="metric"><span>暂停次数</span><strong>${player.pauseCount}</strong></div>
+            <div class="metric"><span>暂停时长</span><strong>${player.pauseTotalText}</strong></div>
+            <div class="metric"><span>得分</span><strong>${player.score}</strong></div>
+            <div class="metric"><span>用时</span><strong>${player.elapsedText}</strong></div>
+          </div>
+        `;
+        const review = document.createElement("div");
+        review.className = "detail-review";
+        renderReviewItems(review, player.reviewItems || [], "没有错题或跳题。");
+        detail.appendChild(review);
+        els.battleDetailList.appendChild(detail);
+      });
+    }
+
+    function renderBattleRecords() {
+      const records = loadBattleRecords();
+      els.battleRecordList.innerHTML = "";
+      if (records.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "还没有联机对战记录。";
+        els.battleRecordList.appendChild(empty);
+        return;
+      }
+
+      records.forEach((record) => {
+        const item = document.createElement("details");
+        item.className = "battle-record-item";
+        const summaryText = record.players.map((player) => `${player.username}：${player.outcome}`).join(" · ");
+        item.innerHTML = `
+          <summary>${formatDateTime(record.time)} · 房间 ${record.roomCode}</summary>
+          <div class="battle-record-meta">${record.mode} · ${record.questionCount} 题 · ${summaryText}</div>
+        `;
+        record.players.forEach((player) => {
+          const detail = document.createElement("div");
+          detail.className = "battle-detail-card";
+          detail.innerHTML = `
+            <h3>${player.username} · ${player.outcome}</h3>
+            <div class="metric-grid">
+              <div class="metric"><span>得分</span><strong>${player.score}</strong></div>
+              <div class="metric"><span>正确率</span><strong>${player.accuracy}%</strong></div>
+              <div class="metric"><span>用时</span><strong>${player.elapsedText}</strong></div>
+              <div class="metric"><span>暂停</span><strong>${player.pauseCount}次</strong></div>
+              <div class="metric"><span>正确</span><strong>${player.correctCount}</strong></div>
+              <div class="metric"><span>错误</span><strong>${player.wrongCount}</strong></div>
+              <div class="metric"><span>跳过</span><strong>${player.skippedCount}</strong></div>
+              <div class="metric"><span>暂停总时长</span><strong>${player.pauseTotalText}</strong></div>
+            </div>
+          `;
+          const review = document.createElement("div");
+          review.className = "detail-review";
+          renderReviewItems(review, player.reviewItems || [], "没有错题或跳题。");
+          detail.appendChild(review);
+          item.appendChild(detail);
+        });
+        els.battleRecordList.appendChild(item);
+      });
+    }
+
+    function leaveBattleRoom() {
+      resetBattleState();
+      showBattleEntry();
+    }
+
+    function handleBattleKeydown(event) {
+      if (!els.battlePanel.classList.contains("active") || els.battleQuiz.classList.contains("hidden")) {
+        return false;
+      }
+
+      if (battleState.isPaused) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          resumeBattle();
+        }
+        return true;
+      }
+
+      if (event.key === "Enter") {
+        event.preventDefault();
+        submitBattleAnswer();
+        return true;
+      }
+
+      if (event.code === "Space") {
+        event.preventDefault();
+        skipBattleQuestion();
+        return true;
+      }
+
+      return false;
+    }
+
     function resetPractice() {
       stopTimer();
       if (state.transitionTimerId) {
@@ -1903,6 +3210,30 @@
       setControlsDisabled(true);
     }
 
+    els.soloModeBtn.addEventListener("click", () => setMode("solo"));
+    els.battleModeBtn.addEventListener("click", () => setMode("battle"));
+    els.battleRecordsBtn.addEventListener("click", () => setMode("battleRecords"));
+    els.battleBackSoloBtn.addEventListener("click", () => setMode("solo"));
+    els.battleRecordsBackBtn.addEventListener("click", () => setMode("solo"));
+    els.openBattleRecordsFromResultBtn.addEventListener("click", () => setMode("battleRecords"));
+    els.createBattleRoomBtn.addEventListener("click", createBattleRoom);
+    els.joinBattleRoomBtn.addEventListener("click", joinBattleRoom);
+    els.leaveBattleBtn.addEventListener("click", leaveBattleRoom);
+    els.startBattleBtn.addEventListener("click", startBattleAsHost);
+    els.battleSubmitBtn.addEventListener("click", submitBattleAnswer);
+    els.battlePauseBtn.addEventListener("click", pauseBattle);
+    els.battleResumeBtn.addEventListener("click", resumeBattle);
+    els.battleSkipBtn.addEventListener("click", skipBattleQuestion);
+    els.battleRematchBtn.addEventListener("click", startBattleAsHost);
+    els.battleCountOptions.addEventListener("click", (event) => {
+      const button = event.target.closest(".count-option");
+      if (!button) {
+        return;
+      }
+
+      selectBattleQuestionCount(Number(button.dataset.count));
+    });
+
     els.countOptions.addEventListener("click", (event) => {
       const button = event.target.closest(".count-option");
       if (!button) {
@@ -1937,6 +3268,14 @@
     els.restartResult.addEventListener("click", resetPractice);
 
     document.addEventListener("keydown", (event) => {
+      if (handleBattleKeydown(event)) {
+        return;
+      }
+
+      if (els.battleRecordsPanel.classList.contains("active")) {
+        return;
+      }
+
       if (els.userPanel.classList.contains("active")) {
         return;
       }

@@ -660,6 +660,11 @@
       background: #fffaf0;
     }
 
+    .review-card.unanswered {
+      border-color: #d2d9e8;
+      background: #f6f8fc;
+    }
+
     .review-index {
       width: 34px;
       height: 34px;
@@ -673,6 +678,10 @@
 
     .review-card.skipped .review-index {
       background: var(--amber);
+    }
+
+    .review-card.unanswered .review-index {
+      background: #6c7a90;
     }
 
     .review-main {
@@ -704,6 +713,10 @@
     .review-card.skipped .review-tag {
       background: var(--amber);
       color: #5b3b00;
+    }
+
+    .review-card.unanswered .review-tag {
+      background: #6c7a90;
     }
 
     .result-actions {
@@ -1571,7 +1584,7 @@
         <div class="battle-quiz-card" id="battleQuizCard">
           <div class="stats" aria-label="对战统计">
             <div class="stat">
-              <span>得分</span>
+              <span>正确分</span>
               <strong id="battleScoreText">0</strong>
             </div>
             <div class="stat">
@@ -1670,6 +1683,41 @@
     // 基础配置：用户可选择20、60、100题，每答对一题加10分。
     const DEFAULT_QUESTION_COUNT = 20;
     const SCORE_PER_CORRECT = 10;
+    const BATTLE_TIME_RULES = {
+      20: {
+        limitMs: 6 * 60 * 1000,
+        bands: [
+          { maxMs: 1 * 60 * 1000, score: 50 },
+          { maxMs: 2 * 60 * 1000, score: 40 },
+          { maxMs: 3 * 60 * 1000, score: 30 },
+          { maxMs: 4 * 60 * 1000, score: 20 },
+          { maxMs: 5 * 60 * 1000, score: 10 },
+          { maxMs: 6 * 60 * 1000, score: 0 }
+        ]
+      },
+      60: {
+        limitMs: 18 * 60 * 1000,
+        bands: [
+          { maxMs: 3 * 60 * 1000, score: 150 },
+          { maxMs: 6 * 60 * 1000, score: 120 },
+          { maxMs: 9 * 60 * 1000, score: 90 },
+          { maxMs: 12 * 60 * 1000, score: 60 },
+          { maxMs: 15 * 60 * 1000, score: 30 },
+          { maxMs: 18 * 60 * 1000, score: 0 }
+        ]
+      },
+      100: {
+        limitMs: 30 * 60 * 1000,
+        bands: [
+          { maxMs: 5 * 60 * 1000, score: 250 },
+          { maxMs: 10 * 60 * 1000, score: 200 },
+          { maxMs: 15 * 60 * 1000, score: 150 },
+          { maxMs: 20 * 60 * 1000, score: 100 },
+          { maxMs: 25 * 60 * 1000, score: 50 },
+          { maxMs: 30 * 60 * 1000, score: 0 }
+        ]
+      }
+    };
     const DEFAULT_USERNAME = "小练习者";
     const STORAGE_KEYS = {
       username: "mentalMath100.username",
@@ -1959,6 +2007,25 @@
       const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
       const seconds = String(totalSeconds % 60).padStart(2, "0");
       return `${minutes}:${seconds}`;
+    }
+
+    function getBattleTimeRule(questionCount) {
+      return BATTLE_TIME_RULES[questionCount] || null;
+    }
+
+    function getBattleTimeLimitMs(questionCount) {
+      return getBattleTimeRule(questionCount)?.limitMs || 0;
+    }
+
+    function calculateBattleTimeScore(elapsedMs, questionCount) {
+      const rule = getBattleTimeRule(questionCount);
+      if (!rule) {
+        return 0;
+      }
+
+      const safeElapsedMs = Math.max(0, elapsedMs);
+      const matchedBand = rule.bands.find((band) => safeElapsedMs <= band.maxMs);
+      return matchedBand ? matchedBand.score : 0;
     }
 
     function getAudioContext() {
@@ -2302,7 +2369,8 @@
 
       items.forEach((item) => {
         const card = document.createElement("article");
-        card.className = `review-card ${item.type === "skipped" ? "skipped" : ""}`;
+        const itemTypeClass = item.type === "skipped" || item.type === "unanswered" ? item.type : "";
+        card.className = `review-card ${itemTypeClass}`;
 
         const index = document.createElement("div");
         index.className = "review-index";
@@ -2321,7 +2389,7 @@
 
         const tag = document.createElement("div");
         tag.className = "review-tag";
-        tag.textContent = item.type === "skipped" ? "跳过" : "答错";
+        tag.textContent = item.type === "skipped" ? "跳过" : item.type === "unanswered" ? "未做" : "答错";
 
         main.append(question, answer);
         card.append(index, main, tag);
@@ -2841,10 +2909,35 @@
       stopBattleTimer();
       battleState.startTime = Date.now() - battleState.elapsedMs;
       battleState.timerId = window.setInterval(() => {
-        battleState.elapsedMs = Date.now() - battleState.startTime;
+        if (updateBattleElapsedFromClock()) {
+          finishBattleLocal("timeout");
+          return;
+        }
         els.battleTimerText.textContent = formatTime(battleState.elapsedMs);
       }, 250);
       els.battleTimerText.textContent = formatTime(battleState.elapsedMs);
+    }
+
+    function updateBattleElapsedFromClock() {
+      const timeLimitMs = getBattleTimeLimitMs(battleState.questionCount);
+      battleState.elapsedMs = Date.now() - battleState.startTime;
+      if (timeLimitMs > 0 && battleState.elapsedMs >= timeLimitMs) {
+        battleState.elapsedMs = timeLimitMs;
+        els.battleTimerText.textContent = formatTime(battleState.elapsedMs);
+        return true;
+      }
+      return false;
+    }
+
+    function finishBattleIfTimeLimitReached() {
+      if (!battleState.isPlaying || battleState.isPaused || battleState.isFinished) {
+        return false;
+      }
+      if (updateBattleElapsedFromClock()) {
+        finishBattleLocal("timeout");
+        return true;
+      }
+      return false;
     }
 
     function stopBattleTimer() {
@@ -2883,6 +2976,9 @@
       if (!battleState.isPlaying || battleState.isPaused || battleState.isFinished) {
         return;
       }
+      if (finishBattleIfTimeLimitReached()) {
+        return;
+      }
 
       const rawValue = els.battleAnswerInput.value.trim();
       if (rawValue === "") {
@@ -2916,6 +3012,9 @@
       if (!battleState.isPlaying || battleState.isPaused || battleState.isFinished) {
         return;
       }
+      if (finishBattleIfTimeLimitReached()) {
+        return;
+      }
 
       const problem = battleState.questions[battleState.currentIndex];
       battleState.skippedCount += 1;
@@ -2940,6 +3039,9 @@
 
     function pauseBattle() {
       if (!battleState.isPlaying || battleState.isPaused || battleState.isFinished) {
+        return;
+      }
+      if (finishBattleIfTimeLimitReached()) {
         return;
       }
 
@@ -2967,6 +3069,9 @@
       els.battleQuizCard.classList.remove("battle-question-hidden");
       setBattleControlsDisabled(false);
       startBattleTimer();
+      if (finishBattleIfTimeLimitReached()) {
+        return;
+      }
       sendBattleStatus("playing");
       els.battleAnswerInput.focus();
     }
@@ -2989,41 +3094,83 @@
       }
     }
 
-    function buildLocalBattleResult() {
+    function addUnansweredBattleItems() {
+      for (let index = battleState.currentIndex; index < battleState.questionCount; index += 1) {
+        const problem = battleState.questions[index];
+        if (!problem) {
+          continue;
+        }
+        battleState.reviewItems.push({
+          type: "unanswered",
+          index: index + 1,
+          question: problem.text,
+          correctAnswer: problem.answer,
+          userAnswer: "未完成"
+        });
+      }
+    }
+
+    function buildLocalBattleResult(finishReason = "completed") {
       const accuracy = Math.round((battleState.correctCount / battleState.questionCount) * 100);
+      const correctScore = battleState.score;
+      const timeScore = calculateBattleTimeScore(battleState.elapsedMs, battleState.questionCount);
+      const totalScore = correctScore + timeScore;
+      const reviewItems = battleState.reviewItems.map((item) => ({ ...item }));
       const wrongDetails = battleState.reviewItems
         .filter((item) => item.type === "wrong")
         .map((item) => ({ question: item.question, yourAnswer: item.userAnswer, correctAnswer: item.correctAnswer }));
       const skippedDetails = battleState.reviewItems
         .filter((item) => item.type === "skipped")
         .map((item) => ({ question: item.question, correctAnswer: item.correctAnswer }));
+      const unansweredDetails = battleState.reviewItems
+        .filter((item) => item.type === "unanswered")
+        .map((item) => ({ question: item.question, correctAnswer: item.correctAnswer }));
+      const unansweredCount = unansweredDetails.length;
 
       return {
         playerId: battleState.peerId,
         username: battleState.nickname,
         totalQuestions: battleState.questionCount,
-        score: battleState.score,
+        score: totalScore,
+        correctScore,
+        timeScore,
+        totalScore,
         accuracy,
+        finishReason,
         elapsedMs: battleState.elapsedMs,
         elapsedText: formatTime(battleState.elapsedMs),
         correctCount: battleState.correctCount,
         wrongCount: battleState.wrongCount,
         skippedCount: battleState.skippedCount,
+        unansweredCount,
         pauseCount: battleState.pauseCount,
         pauseTotalMs: battleState.pauseTotalMs,
         pauseTotalText: formatTime(battleState.pauseTotalMs),
         wrongDetails,
         skippedDetails,
-        reviewItems: battleState.reviewItems
+        unansweredDetails,
+        reviewItems
       };
     }
 
-    function finishBattleLocal() {
+    function finishBattleLocal(reason = "completed") {
+      if (battleState.isFinished) {
+        return;
+      }
       stopBattleTimer();
-      battleState.elapsedMs = Date.now() - battleState.startTime;
+      const timeLimitMs = getBattleTimeLimitMs(battleState.questionCount);
+      if (reason === "timeout") {
+        battleState.elapsedMs = timeLimitMs || battleState.elapsedMs;
+        addUnansweredBattleItems();
+      } else {
+        battleState.elapsedMs = Date.now() - battleState.startTime;
+        if (timeLimitMs > 0) {
+          battleState.elapsedMs = Math.min(battleState.elapsedMs, timeLimitMs);
+        }
+      }
       battleState.isFinished = true;
       battleState.isPlaying = false;
-      const result = buildLocalBattleResult();
+      const result = buildLocalBattleResult(reason);
       battleState.localResult = result;
       updateBattleStatus(battleState.peerId, { status: "finished", pauseCount: battleState.pauseCount, pauseTotalMs: battleState.pauseTotalMs });
       setBattleControlsDisabled(true);
@@ -3059,15 +3206,29 @@
       renderBattleResult(record);
     }
 
+    function getBattleTotalScore(player) {
+      return Number.isFinite(player.totalScore) ? player.totalScore : Number(player.score || 0);
+    }
+
+    function getBattleCorrectScore(player) {
+      return Number.isFinite(player.correctScore) ? player.correctScore : Number(player.score || 0);
+    }
+
+    function getBattleTimeScore(player) {
+      return Number.isFinite(player.timeScore) ? player.timeScore : 0;
+    }
+
     function rankBattleResults(results) {
       const sorted = [...results].sort((a, b) => {
-        if (b.accuracy !== a.accuracy) {
-          return b.accuracy - a.accuracy;
+        const scoreDiff = getBattleTotalScore(b) - getBattleTotalScore(a);
+        if (scoreDiff !== 0) {
+          return scoreDiff;
         }
         return a.elapsedMs - b.elapsedMs;
       });
       const top = sorted[0];
-      const tiedTop = sorted.filter((item) => item.accuracy === top.accuracy && item.elapsedMs === top.elapsedMs);
+      const topScore = getBattleTotalScore(top);
+      const tiedTop = sorted.filter((item) => getBattleTotalScore(item) === topScore);
 
       return sorted.map((item, index) => {
         const isTopTie = tiedTop.some((winner) => winner.playerId === item.playerId);
@@ -3092,17 +3253,28 @@
     }
 
     function createBattleRankingRow(player, rankLabel = player.rank) {
+      const totalScore = getBattleTotalScore(player);
+      const correctScore = getBattleCorrectScore(player);
+      const timeScore = getBattleTimeScore(player);
+      const elapsedText = player.elapsedText || formatTime(player.elapsedMs || 0);
       const row = document.createElement("div");
       row.className = `ranking-row ${player.outcome === "胜" ? "winner" : ""} ${player.outcome === "平局" ? "tie" : ""}`;
       row.innerHTML = `
         <div class="rank-num">${rankLabel}</div>
         <div><strong>${player.outcome === "胜" ? "🏆 " : ""}${player.username}</strong><div class="battle-record-meta">${player.outcome || "已完成"}</div></div>
-        <div><strong>${player.score}分</strong><div class="battle-record-meta">${player.accuracy}% · ${player.elapsedText}</div></div>
+        <div><strong>${totalScore}分</strong><div class="battle-record-meta">正确分 ${correctScore} · 用时分 ${timeScore} · ${elapsedText}</div></div>
       `;
       return row;
     }
 
     function createBattlePlayerDetail(player, titleText = `${player.username} · ${player.outcome || "已完成"}`) {
+      const totalScore = getBattleTotalScore(player);
+      const correctScore = getBattleCorrectScore(player);
+      const timeScore = getBattleTimeScore(player);
+      const unansweredCount = player.unansweredCount || 0;
+      const pauseCount = player.pauseCount || 0;
+      const pauseTotalText = player.pauseTotalText || formatTime(player.pauseTotalMs || 0);
+      const elapsedText = player.elapsedText || formatTime(player.elapsedMs || 0);
       const detail = document.createElement("article");
       detail.className = "battle-detail-card";
       detail.innerHTML = `
@@ -3112,15 +3284,19 @@
           <div class="metric"><span>正确</span><strong>${player.correctCount}</strong></div>
           <div class="metric"><span>错误</span><strong>${player.wrongCount}</strong></div>
           <div class="metric"><span>跳过</span><strong>${player.skippedCount}</strong></div>
-          <div class="metric"><span>暂停次数</span><strong>${player.pauseCount}</strong></div>
-          <div class="metric"><span>暂停时长</span><strong>${player.pauseTotalText}</strong></div>
-          <div class="metric"><span>得分</span><strong>${player.score}</strong></div>
-          <div class="metric"><span>用时</span><strong>${player.elapsedText}</strong></div>
+          <div class="metric"><span>未做</span><strong>${unansweredCount}</strong></div>
+          <div class="metric"><span>正确率</span><strong>${player.accuracy}%</strong></div>
+          <div class="metric"><span>正确分</span><strong>${correctScore}</strong></div>
+          <div class="metric"><span>用时分</span><strong>${timeScore}</strong></div>
+          <div class="metric"><span>总成绩</span><strong>${totalScore}</strong></div>
+          <div class="metric"><span>用时</span><strong>${elapsedText}</strong></div>
+          <div class="metric"><span>暂停次数</span><strong>${pauseCount}</strong></div>
+          <div class="metric"><span>暂停时长</span><strong>${pauseTotalText}</strong></div>
         </div>
       `;
       const review = document.createElement("div");
       review.className = "detail-review";
-      renderReviewItems(review, player.reviewItems || [], "没有错题或跳题。");
+      renderReviewItems(review, player.reviewItems || [], "没有错题、跳题或未做题。");
       detail.appendChild(review);
       return detail;
     }
@@ -3134,7 +3310,8 @@
       };
       showBattleSubView("finished");
       els.battlePauseOverlay.classList.add("hidden");
-      els.battleFinishedMeta.textContent = `你已完成 ${result.totalQuestions} 题，得分 ${result.score} 分，正确率 ${result.accuracy}%。等待其他玩家完成后会进入最终结算。`;
+      const finishNote = result.finishReason === "timeout" ? "已到达本局时间上限，未做题已自动记录。" : "你已完成本局。";
+      els.battleFinishedMeta.textContent = `${finishNote} 正确分 ${result.correctScore} 分，用时分 ${result.timeScore} 分，总成绩 ${result.totalScore} 分，正确率 ${result.accuracy}%。等待其他玩家完成后会进入最终结算。`;
       els.battleFinishedSummary.innerHTML = "";
       els.battleFinishedDetail.innerHTML = "";
       els.battleFinishedSummary.appendChild(createBattleRankingRow(displayResult, "完"));
@@ -3170,32 +3347,13 @@
       records.forEach((record) => {
         const item = document.createElement("details");
         item.className = "battle-record-item";
-        const summaryText = record.players.map((player) => `${player.username}：${player.outcome}`).join(" · ");
+        const summaryText = record.players.map((player) => `${player.username}：${player.outcome} ${getBattleTotalScore(player)}分`).join(" · ");
         item.innerHTML = `
           <summary>${formatDateTime(record.time)} · 房间 ${record.roomCode}</summary>
           <div class="battle-record-meta">${record.mode} · ${record.questionCount} 题 · ${summaryText}</div>
         `;
         record.players.forEach((player) => {
-          const detail = document.createElement("div");
-          detail.className = "battle-detail-card";
-          detail.innerHTML = `
-            <h3>${player.username} · ${player.outcome}</h3>
-            <div class="metric-grid">
-              <div class="metric"><span>得分</span><strong>${player.score}</strong></div>
-              <div class="metric"><span>正确率</span><strong>${player.accuracy}%</strong></div>
-              <div class="metric"><span>用时</span><strong>${player.elapsedText}</strong></div>
-              <div class="metric"><span>暂停</span><strong>${player.pauseCount}次</strong></div>
-              <div class="metric"><span>正确</span><strong>${player.correctCount}</strong></div>
-              <div class="metric"><span>错误</span><strong>${player.wrongCount}</strong></div>
-              <div class="metric"><span>跳过</span><strong>${player.skippedCount}</strong></div>
-              <div class="metric"><span>暂停总时长</span><strong>${player.pauseTotalText}</strong></div>
-            </div>
-          `;
-          const review = document.createElement("div");
-          review.className = "detail-review";
-          renderReviewItems(review, player.reviewItems || [], "没有错题或跳题。");
-          detail.appendChild(review);
-          item.appendChild(detail);
+          item.appendChild(createBattlePlayerDetail(player));
         });
         els.battleRecordList.appendChild(item);
       });

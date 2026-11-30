@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="100以内加减法口算练习网页应用，支持计时、错题回顾和键盘操作。">
+  <meta name="description" content="100以内加减乘除口算练习网页应用，支持计时、错题回顾和键盘操作。">
   <meta name="theme-color" content="#f7fbff">
-  <title>100以内加减法口算练习</title>
+  <title>100以内加减乘除口算练习</title>
   <style>
     :root {
       --bg: #f7fbff;
@@ -1338,7 +1338,7 @@
       <div class="brand">
         <div class="mark" aria-hidden="true">±</div>
         <div>
-          <h1>100以内加减法口算</h1>
+          <h1>100以内加减乘除口算</h1>
           <p class="subtitle">可选20、60、100题，当前用户：<span id="currentUserText">小练习者</span></p>
         </div>
       </div>
@@ -1363,7 +1363,7 @@
           <h2 id="startTitle">20道题计时挑战</h2>
           <p class="start-copy">点击开始后生成第一题并启动计时器。中途可以重新开始，结束后会显示成绩和错题回顾。</p>
           <div class="start-facts" aria-label="练习规则">
-            <span>100以内加减法</span>
+            <span>100以内加减乘除</span>
             <span>不出 0 结果</span>
             <span>答对 +10 分</span>
             <span>Enter 提交</span>
@@ -1995,31 +1995,30 @@
       });
     }
 
-    // 随机生成100以内加减法：不出现加0、减0或结果为0的题目。
+    // 随机生成100以内四则运算；乘除法的因数、除数和商均不小于2。
     function createProblem() {
-      const isAddition = Math.random() >= 0.5;
+      const operation = randomInt(0, 3);
 
-      if (isAddition) {
+      if (operation === 0) {
         const left = randomInt(1, 99);
         const right = randomInt(1, 100 - left);
-        return {
-          left,
-          right,
-          operator: "+",
-          answer: left + right,
-          text: `${left} + ${right}`
-        };
+        return { left, right, operator: "+", answer: left + right, text: `${left} + ${right}` };
       }
 
-      const left = randomInt(2, 100);
-      const right = randomInt(1, left - 1);
-      return {
-        left,
-        right,
-        operator: "-",
-        answer: left - right,
-        text: `${left} - ${right}`
-      };
+      if (operation === 1) {
+        const left = randomInt(2, 100);
+        const right = randomInt(1, left - 1);
+        return { left, right, operator: "-", answer: left - right, text: `${left} - ${right}` };
+      }
+
+      const factor = randomInt(2, 50);
+      const otherFactor = randomInt(2, Math.floor(100 / factor));
+      if (operation === 2) {
+        return { left: factor, right: otherFactor, operator: "×", answer: factor * otherFactor, text: `${factor} × ${otherFactor}` };
+      }
+
+      const dividend = factor * otherFactor;
+      return { left: dividend, right: factor, operator: "÷", answer: otherFactor, text: `${dividend} ÷ ${factor}` };
     }
 
     function formatTime(ms) {

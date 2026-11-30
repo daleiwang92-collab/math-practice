@@ -1995,7 +1995,7 @@
       });
     }
 
-    // 随机生成100以内四则运算；乘除法的因数、除数和商均不小于2。
+    // 随机生成100以内四则运算；乘除法限定在九九乘法表，且不涉及0和1。
     function createProblem() {
       const operation = randomInt(0, 3);
 
@@ -2011,8 +2011,8 @@
         return { left, right, operator: "-", answer: left - right, text: `${left} - ${right}` };
       }
 
-      const factor = randomInt(2, 50);
-      const otherFactor = randomInt(2, Math.floor(100 / factor));
+      const factor = randomInt(2, 9);
+      const otherFactor = randomInt(2, 9);
       if (operation === 2) {
         return { left: factor, right: otherFactor, operator: "×", answer: factor * otherFactor, text: `${factor} × ${otherFactor}` };
       }

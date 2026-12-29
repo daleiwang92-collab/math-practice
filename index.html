@@ -228,23 +228,6 @@
       line-height: 1.7;
     }
 
-    .start-facts {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 9px;
-    }
-
-    .start-facts span {
-      padding: 8px 12px;
-      color: #415167;
-      font-size: 14px;
-      font-weight: 800;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: #f9fcff;
-    }
-
     .count-picker {
       width: min(100%, 380px);
       display: grid;
@@ -1372,13 +1355,6 @@
           <div class="start-kicker">准备好再开始</div>
           <h2 id="startTitle">20道题计时挑战</h2>
           <p class="start-copy">点击开始后生成第一题并启动计时器。中途可以重新开始，结束后会显示成绩和错题回顾。</p>
-          <div class="start-facts" aria-label="练习规则">
-            <span id="practiceTypeFact">100以内加减乘除</span>
-            <span>不出 0 结果</span>
-            <span>答对 +10 分</span>
-            <span>Enter 提交</span>
-            <span>Space 跳过</span>
-          </div>
           <div class="count-picker">
             <div class="count-picker-label">选择这一组的题目数</div>
             <div class="count-options" id="countOptions" role="group" aria-label="选择练习题目数">
@@ -1727,9 +1703,9 @@
     const SCORE_PER_CORRECT = 10;
     const DEFAULT_QUESTION_TYPE = "mixed";
     const QUESTION_TYPES = {
-      "add-sub": { label: "全加减法", operations: [0, 1], rule: "100以内加减法" },
-      "mul-div": { label: "全乘除法", operations: [2, 3], rule: "九九乘除法" },
-      mixed: { label: "混合题型", operations: [0, 1, 2, 3], rule: "100以内加减乘除" }
+      "add-sub": { label: "全加减法", operations: [0, 1] },
+      "mul-div": { label: "全乘除法", operations: [2, 3] },
+      mixed: { label: "混合题型", operations: [0, 1, 2, 3] }
     };
     const BATTLE_TIME_RULES = {
       20: {
@@ -1803,7 +1779,6 @@
       startTitle: document.getElementById("startTitle"),
       countOptions: document.getElementById("countOptions"),
       practiceTypeOptions: document.getElementById("practiceTypeOptions"),
-      practiceTypeFact: document.getElementById("practiceTypeFact"),
       progressLine: document.getElementById("progressLine"),
       scoreText: document.getElementById("scoreText"),
       questionNumber: document.getElementById("questionNumber"),
@@ -2254,7 +2229,6 @@
 
       state.questionType = normalizeQuestionType(questionType);
       updateQuestionTypePicker(els.practiceTypeOptions, state.questionType);
-      els.practiceTypeFact.textContent = QUESTION_TYPES[state.questionType].rule;
     }
 
     function startPractice() {

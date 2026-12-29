@@ -281,6 +281,16 @@
       box-shadow: 0 10px 22px rgba(47, 111, 237, 0.22);
     }
 
+    .type-options {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .type-option {
+      min-width: 0;
+      padding: 8px 4px;
+      line-height: 1.35;
+    }
+
     .start-button {
       min-width: min(100%, 260px);
       min-height: 62px;
@@ -1363,7 +1373,7 @@
           <h2 id="startTitle">20道题计时挑战</h2>
           <p class="start-copy">点击开始后生成第一题并启动计时器。中途可以重新开始，结束后会显示成绩和错题回顾。</p>
           <div class="start-facts" aria-label="练习规则">
-            <span>100以内加减乘除</span>
+            <span id="practiceTypeFact">100以内加减乘除</span>
             <span>不出 0 结果</span>
             <span>答对 +10 分</span>
             <span>Enter 提交</span>
@@ -1375,6 +1385,14 @@
               <button class="count-option active" type="button" data-count="20">20题</button>
               <button class="count-option" type="button" data-count="60">60题</button>
               <button class="count-option" type="button" data-count="100">100题</button>
+            </div>
+          </div>
+          <div class="count-picker">
+            <div class="count-picker-label">选择训练题型</div>
+            <div class="count-options type-options" id="practiceTypeOptions" role="group" aria-label="选择训练题型">
+              <button class="count-option type-option" type="button" data-type="add-sub" aria-pressed="false">全加减法</button>
+              <button class="count-option type-option" type="button" data-type="mul-div" aria-pressed="false">全乘除法</button>
+              <button class="count-option type-option active" type="button" data-type="mixed" aria-pressed="true">混合题型</button>
             </div>
           </div>
           <button class="primary start-button" id="startBtn" type="button">开始练习</button>
@@ -1550,6 +1568,14 @@
                 <button class="count-option" type="button" data-count="100">100题</button>
               </div>
             </div>
+            <div class="count-picker">
+              <div class="count-picker-label">选择训练题型</div>
+              <div class="count-options type-options" id="battleTypeOptions" role="group" aria-label="选择训练题型">
+                <button class="count-option type-option" type="button" data-type="add-sub" aria-pressed="false">全加减法</button>
+                <button class="count-option type-option" type="button" data-type="mul-div" aria-pressed="false">全乘除法</button>
+                <button class="count-option type-option active" type="button" data-type="mixed" aria-pressed="true">混合题型</button>
+              </div>
+            </div>
             <button class="primary" id="createBattleRoomBtn" type="button">创建房间</button>
           </div>
 
@@ -1588,7 +1614,7 @@
         <div class="battle-toolbar">
           <div>
             <div class="badge">对战进行中</div>
-            <p class="battle-note">房间 <strong id="battleQuizRoom">0000</strong> · <span id="battleQuizCount">20</span> 题</p>
+            <p class="battle-note">房间 <strong id="battleQuizRoom">0000</strong> · <span id="battleQuizCount">20</span> 题 · <span id="battleQuizType">混合题型</span></p>
           </div>
           <div class="battle-note" id="battlePeerStatus">连接中</div>
         </div>
@@ -1696,9 +1722,15 @@
 
   <script>
     // 基础配置：用户可选择20、60、100题，每答对一题加10分。
-    const APP_VERSION = "联机评分版 2026-07-05";
+    const APP_VERSION = "题型选择版 2026-12-30";
     const DEFAULT_QUESTION_COUNT = 20;
     const SCORE_PER_CORRECT = 10;
+    const DEFAULT_QUESTION_TYPE = "mixed";
+    const QUESTION_TYPES = {
+      "add-sub": { label: "全加减法", operations: [0, 1], rule: "100以内加减法" },
+      "mul-div": { label: "全乘除法", operations: [2, 3], rule: "九九乘除法" },
+      mixed: { label: "混合题型", operations: [0, 1, 2, 3], rule: "100以内加减乘除" }
+    };
     const BATTLE_TIME_RULES = {
       20: {
         limitMs: 6 * 60 * 1000,
@@ -1748,6 +1780,7 @@
       wrongCount: 0,
       skippedCount: 0,
       totalQuestions: DEFAULT_QUESTION_COUNT,
+      questionType: DEFAULT_QUESTION_TYPE,
       currentProblem: null,
       reviewItems: [],
       startTime: 0,
@@ -1769,6 +1802,8 @@
       quizContent: document.getElementById("quizContent"),
       startTitle: document.getElementById("startTitle"),
       countOptions: document.getElementById("countOptions"),
+      practiceTypeOptions: document.getElementById("practiceTypeOptions"),
+      practiceTypeFact: document.getElementById("practiceTypeFact"),
       progressLine: document.getElementById("progressLine"),
       scoreText: document.getElementById("scoreText"),
       questionNumber: document.getElementById("questionNumber"),
@@ -1828,6 +1863,7 @@
       battleJoinName: document.getElementById("battleJoinName"),
       battleRoomInput: document.getElementById("battleRoomInput"),
       battleCountOptions: document.getElementById("battleCountOptions"),
+      battleTypeOptions: document.getElementById("battleTypeOptions"),
       battleEntryRule: document.getElementById("battleEntryRule"),
       createBattleRoomBtn: document.getElementById("createBattleRoomBtn"),
       joinBattleRoomBtn: document.getElementById("joinBattleRoomBtn"),
@@ -1841,6 +1877,7 @@
       battlePlayerList: document.getElementById("battlePlayerList"),
       battleQuizRoom: document.getElementById("battleQuizRoom"),
       battleQuizCount: document.getElementById("battleQuizCount"),
+      battleQuizType: document.getElementById("battleQuizType"),
       battlePeerStatus: document.getElementById("battlePeerStatus"),
       battleQuizRule: document.getElementById("battleQuizRule"),
       battleStatusList: document.getElementById("battleStatusList"),
@@ -1881,6 +1918,7 @@
       roomCode: "",
       nickname: "",
       questionCount: DEFAULT_QUESTION_COUNT,
+      questionType: DEFAULT_QUESTION_TYPE,
       players: [],
       statuses: {},
       questions: [],
@@ -1995,9 +2033,26 @@
       });
     }
 
-    // 随机生成100以内四则运算；乘除法限定在九九乘法表，且不涉及0和1。
-    function createProblem() {
-      const operation = randomInt(0, 3);
+    function normalizeQuestionType(questionType) {
+      return Object.prototype.hasOwnProperty.call(QUESTION_TYPES, questionType) ? questionType : DEFAULT_QUESTION_TYPE;
+    }
+
+    function questionTypeLabel(questionType) {
+      return QUESTION_TYPES[normalizeQuestionType(questionType)].label;
+    }
+
+    function updateQuestionTypePicker(container, questionType) {
+      container.querySelectorAll(".type-option").forEach((button) => {
+        const isActive = button.dataset.type === questionType;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+
+    // 按题型随机生成100以内口算题；乘除法仍限定在九九乘法表，且不涉及0和1。
+    function createProblem(questionType = DEFAULT_QUESTION_TYPE) {
+      const operations = QUESTION_TYPES[normalizeQuestionType(questionType)].operations;
+      const operation = operations[randomInt(0, operations.length - 1)];
 
       if (operation === 0) {
         const left = randomInt(1, 99);
@@ -2159,9 +2214,9 @@
     }
 
     function renderProblem() {
-      state.currentProblem = createProblem();
+      state.currentProblem = createProblem(state.questionType);
       els.questionText.textContent = state.currentProblem.text;
-      els.questionLabel.textContent = `第 ${state.currentIndex + 1} 题`;
+      els.questionLabel.textContent = `第 ${state.currentIndex + 1} 题 · ${questionTypeLabel(state.questionType)}`;
       els.answerInput.value = "";
       els.feedbackText.textContent = "按回车提交，按空格跳过";
       els.feedbackText.className = "feedback";
@@ -2190,6 +2245,16 @@
         const isActive = Number(button.dataset.count) === count;
         button.classList.toggle("active", isActive);
       });
+    }
+
+    function selectPracticeQuestionType(questionType) {
+      if (state.isStarted) {
+        return;
+      }
+
+      state.questionType = normalizeQuestionType(questionType);
+      updateQuestionTypePicker(els.practiceTypeOptions, state.questionType);
+      els.practiceTypeFact.textContent = QUESTION_TYPES[state.questionType].rule;
     }
 
     function startPractice() {
@@ -2327,6 +2392,7 @@
         username: state.username,
         completedAt: new Date().toISOString(),
         totalQuestions: state.totalQuestions,
+        questionType: state.questionType,
         score: state.score,
         accuracy,
         elapsedMs: state.elapsedMs,
@@ -2387,7 +2453,7 @@
       saveRecords([createPracticeRecord(accuracy), ...state.records]);
       const feedback = getResultFeedback(accuracy);
 
-      els.resultBadge.textContent = feedback.badge;
+      els.resultBadge.textContent = `${feedback.badge} · ${questionTypeLabel(state.questionType)}`;
       els.resultTitle.textContent = feedback.remark;
       els.resultTitle.className = `result-remark ${feedback.className}`;
 
@@ -2471,7 +2537,7 @@
         const main = document.createElement("div");
         const title = document.createElement("div");
         title.className = "history-title";
-        title.textContent = `${record.totalQuestions}题练习 · ${formatDateTime(record.completedAt)}`;
+        title.textContent = `${record.totalQuestions}题 · ${questionTypeLabel(record.questionType)} · ${formatDateTime(record.completedAt)}`;
 
         const sub = document.createElement("div");
         sub.className = "history-sub";
@@ -2494,7 +2560,7 @@
       }
 
       els.recordDetail.classList.add("active");
-      els.detailBadge.textContent = `${record.totalQuestions}题记录`;
+      els.detailBadge.textContent = `${record.totalQuestions}题 · ${questionTypeLabel(record.questionType)}`;
       els.detailTitle.textContent = `${formatDateTime(record.completedAt)} 的练习`;
       els.detailMeta.textContent = `用户名：${record.username}`;
       els.detailScore.textContent = record.score;
@@ -2614,6 +2680,7 @@
       battleState.roomCode = "";
       battleState.nickname = nickname;
       battleState.questionCount = DEFAULT_QUESTION_COUNT;
+      battleState.questionType = DEFAULT_QUESTION_TYPE;
       battleState.players = [];
       battleState.statuses = {};
       battleState.questions = [];
@@ -2670,6 +2737,10 @@
       updateBattleRuleText();
     }
 
+    function selectBattleQuestionType(questionType) {
+      updateQuestionTypePicker(els.battleTypeOptions, normalizeQuestionType(questionType));
+    }
+
     function sendBattle(conn, message) {
       if (conn && conn.open) {
         conn.send(message);
@@ -2697,7 +2768,8 @@
         roomCode: battleState.roomCode,
         players: battleState.players,
         statuses: battleState.statuses,
-        questionCount: battleState.questionCount
+        questionCount: battleState.questionCount,
+        questionType: battleState.questionType
       };
       broadcastBattle(payload);
       renderBattleLobby();
@@ -2712,6 +2784,7 @@
       battleState.isHost = true;
       battleState.nickname = (els.battleHostName.value.trim() || state.username || DEFAULT_USERNAME).slice(0, 20);
       battleState.questionCount = Number(els.battleCountOptions.querySelector(".count-option.active")?.dataset.count || DEFAULT_QUESTION_COUNT);
+      battleState.questionType = normalizeQuestionType(els.battleTypeOptions.querySelector(".type-option.active")?.dataset.type);
       battleState.roomCode = randomRoomCode();
       setBattleMessage("正在创建房间...");
 
@@ -2822,6 +2895,7 @@
         battleState.players = message.players;
         battleState.statuses = message.statuses || {};
         battleState.questionCount = message.questionCount;
+        battleState.questionType = normalizeQuestionType(message.questionType);
         battleState.roomCode = message.roomCode;
         showBattleSubView("lobby");
         renderBattleLobby();
@@ -2852,8 +2926,8 @@
       els.battleRoomCode.textContent = battleState.roomCode || "0000";
       els.battleRoleBadge.textContent = battleState.isHost ? "房主大厅" : "玩家大厅";
       els.battleLobbyNote.textContent = battleState.isHost
-        ? `本局 ${battleState.questionCount} 题，等待玩家加入后可开始。`
-        : `等待房主开始，本局 ${battleState.questionCount} 题。`;
+        ? `本局 ${battleState.questionCount} 题 · ${questionTypeLabel(battleState.questionType)}，等待玩家加入后可开始。`
+        : `等待房主开始，本局 ${battleState.questionCount} 题 · ${questionTypeLabel(battleState.questionType)}。`;
       els.startBattleBtn.style.display = battleState.isHost ? "" : "none";
       els.battlePlayerList.innerHTML = "";
 
@@ -2898,11 +2972,12 @@
         return;
       }
 
-      const questions = Array.from({ length: battleState.questionCount }, createProblem);
+      const questions = Array.from({ length: battleState.questionCount }, () => createProblem(battleState.questionType));
       const payload = {
         type: "start",
         roomCode: battleState.roomCode,
         questionCount: battleState.questionCount,
+        questionType: battleState.questionType,
         players: battleState.players,
         questions
       };
@@ -2914,6 +2989,7 @@
       battleState.questions = payload.questions;
       battleState.players = payload.players;
       battleState.questionCount = payload.questionCount;
+      battleState.questionType = normalizeQuestionType(payload.questionType);
       battleState.roomCode = payload.roomCode;
       battleState.results = {};
       battleState.currentIndex = 0;
@@ -2940,6 +3016,7 @@
       updateBattleRuleText();
       els.battleQuizRoom.textContent = battleState.roomCode;
       els.battleQuizCount.textContent = battleState.questionCount;
+      els.battleQuizType.textContent = questionTypeLabel(battleState.questionType);
       els.battlePeerStatus.textContent = battleState.isHost ? "房主端" : "已连接房主";
       els.battlePauseOverlay.classList.add("hidden");
       els.battleQuizCard.classList.remove("battle-question-hidden");
@@ -3319,6 +3396,7 @@
       const normalizedPlayers = (record.players || []).map(normalizeBattleResult);
       return {
         ...record,
+        questionType: normalizeQuestionType(record.questionType),
         players: rankBattleResults(normalizedPlayers)
       };
     }
@@ -3353,6 +3431,7 @@
         time: new Date().toISOString(),
         mode: "联机对战",
         questionCount: battleState.questionCount,
+        questionType: battleState.questionType,
         roomCode: battleState.roomCode,
         players: rankedPlayers
       };
@@ -3431,7 +3510,7 @@
       stopBattleTimer();
       showBattleSubView("result");
       els.battleRematchBtn.style.display = battleState.isHost ? "" : "none";
-      els.battleResultMeta.textContent = `${formatDateTime(record.time)} · 房间 ${record.roomCode} · ${record.questionCount} 题`;
+      els.battleResultMeta.textContent = `${formatDateTime(record.time)} · 房间 ${record.roomCode} · ${record.questionCount} 题 · ${questionTypeLabel(record.questionType)}`;
       els.battleRankingList.innerHTML = "";
       els.battleDetailList.innerHTML = "";
 
@@ -3458,7 +3537,7 @@
         const summaryText = record.players.map((player) => `${player.username}：${player.outcome} ${getBattleTotalScore(player)}分`).join(" · ");
         item.innerHTML = `
           <summary>${formatDateTime(record.time)} · 房间 ${record.roomCode}</summary>
-          <div class="battle-record-meta">${record.mode} · ${record.questionCount} 题 · ${summaryText}</div>
+          <div class="battle-record-meta">${record.mode} · ${record.questionCount} 题 · ${questionTypeLabel(record.questionType)} · ${summaryText}</div>
         `;
         record.players.forEach((player) => {
           item.appendChild(createBattlePlayerDetail(player));
@@ -3577,6 +3656,20 @@
       selectQuestionCount(Number(button.dataset.count));
     });
 
+    els.practiceTypeOptions.addEventListener("click", (event) => {
+      const button = event.target.closest(".type-option");
+      if (button) {
+        selectPracticeQuestionType(button.dataset.type);
+      }
+    });
+
+    els.battleTypeOptions.addEventListener("click", (event) => {
+      const button = event.target.closest(".type-option");
+      if (button) {
+        selectBattleQuestionType(button.dataset.type);
+      }
+    });
+
     els.startBtn.addEventListener("click", startPractice);
     els.submitBtn.addEventListener("click", submitAnswer);
     els.pauseBtn.addEventListener("click", pausePractice);
@@ -3627,6 +3720,10 @@
       }
 
       if (!state.isStarted) {
+        // 聚焦选择按钮时保留原生键盘激活行为，避免按 Enter 误开始练习。
+        if (event.key === "Enter" && event.target.closest?.(".count-option")) {
+          return;
+        }
         if (event.key === "Enter") {
           event.preventDefault();
           startPractice();
